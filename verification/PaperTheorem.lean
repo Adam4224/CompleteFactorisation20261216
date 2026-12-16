@@ -23,7 +23,7 @@ Dirichlet characters. The Riemann hypothesis is a separate hypothesis. -/
 def PrimitiveDirichletGRH : Prop :=
   ∀ (m : ℕ) [NeZero m] (χ : DirichletCharacter ℂ m) (s : ℂ),
     χ.IsPrimitive → χ ≠ 1 → 0 < s.re → s.re < 1 →
-      DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+      DirichletCharacter.LFunction χ s = 0 → s.re = 1 / (2 : ℕ)
 
 private theorem euler_factor_ne_zero {p : ℕ} (hp : p.Prime)
     {s a : ℂ} (hs : 0 < s.re) (ha : ‖a‖ ≤ 1) :
@@ -128,7 +128,7 @@ def expectedTime (N : ℕ) : ℝ :=
   ∫ w, (time N w).toReal ∂BitZFair.law
 
 def scale (N : ℕ) : ℝ :=
-  (Real.log (N : ℝ)) ^ (1/3 : ℝ) * (Real.log (Real.log (N : ℝ))) ^ (2/3 : ℝ)
+  (Real.log (N : ℝ)) ^ (1/3 : ℝ) * (Real.log (Real.log (N : ℝ))) ^ ((2 : ℕ)/3 : ℝ)
 
 private theorem start_eq (N : ℕ) : start N = DFS.initial BitTapeSharpVerified.splitter N 0 := by
   unfold start DFS.initial DFS.enterAt enter
@@ -264,7 +264,7 @@ theorem eventualBound (rh : RiemannHypothesis) (grh : PrimitiveDirichletGRH)
   have growth := machineGrowth rh grh
   have bound := DFS.eventual growth.1 growth.2 (by positivity) 0 hε
   filter_upwards [bound, BitZDenominator.scale, eventually_gt_atTop (1 : ℕ)] with N h scale_eq hN
-  rw [mean_eq rh grh hN, scale, ← scale_eq]
+  rw [mean_eq rh grh hN, scale, Nat.cast_ofNat, ← scale_eq]
   exact h
 
 /-- The manuscript also formulates the upper coefficient with only
@@ -288,7 +288,7 @@ theorem compositeBound (rh : RiemannHypothesis) (grh : PrimitiveDirichletGRH) :
   have pos : ∀ᶠ N : ℕ in atTop, 0 < scale N := by
     filter_upwards [BitZDenominator.scale, FifthOwnRationalPopulation.timeTop.eventually_gt_atTop 0]
       with N h hp
-    rw [scale, ← h]
+    rw [scale, Nat.cast_ofNat, ← h]
     exact hp
   have lower : compositeAtTop.IsCoboundedUnder (· ≤ ·) u := by
     apply isCoboundedUnder_le_of_eventually_le compositeAtTop (x := (0 : ℝ))

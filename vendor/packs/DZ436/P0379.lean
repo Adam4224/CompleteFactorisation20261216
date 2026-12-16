@@ -46,6 +46,33 @@ open scoped nonZeroDivisors
 
 namespace DedekindZetaZeroFree.Hecke
 
+-- Keep the linear equivalence abstract when transferring a generator.
+-- This avoids normalizing the quotient and its scalar action during replay.
+def traceGeneratorImage {R M N : Type} [Semiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    (e : M ≃ₗ[R] N) (x : M) : N := e x
+
+private theorem traceGeneratorImage_bijective {R M N : Type} [Semiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    (e : M ≃ₗ[R] N) (x : M) (h : Function.Bijective (LinearMap.toSpanSingleton R M x)) :
+    Function.Bijective (LinearMap.toSpanSingleton R N (traceGeneratorImage e x)) := by
+  unfold traceGeneratorImage
+  have he : (LinearMap.toSpanSingleton R N (e x) : R → N) =
+      e ∘ LinearMap.toSpanSingleton R M x := by
+    funext k
+    exact (e.map_smul k x).symm
+  rw [he]
+  exact e.bijective.comp h
+
+private theorem surjective_smul_of_equiv {R M N : Type} [Semiring R]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    (e : M ≃ₗ[R] N) (z : M) (h : Function.Surjective (LinearMap.toSpanSingleton R M z)) :
+    Function.Surjective (fun k : R => k • e z) := by
+  intro y
+  obtain ⟨k, hk⟩ := h (e.symm y)
+  change k • z = e.symm y at hk
+  exact ⟨k, (e.map_smul k z).symm.trans ((congrArg e hk).trans (e.apply_symm_apply y))⟩
+
 variable {F : Type} [Field F] [hNF : NumberField F]
 
 include hNF
@@ -62,7 +89,8 @@ private theorem quotientPresentationEquiv_mk
     (I J I' J' : FractionalIdeal (NumberField.RingOfIntegers F)⁰ F)
     (hI : I = I') (hJ : J = J') (β : I.coeToSubmodule) :
     quotientPresentationEquiv I J I' J' hI hJ (fractionalIdealQuotientMk I J β) =
-      fractionalIdealQuotientMk I' J' ⟨(β : F), by rw [← hI]; exact β.property⟩ := by
+      Submodule.Quotient.mk (p := J'.coeToSubmodule.comap I'.coeToSubmodule.subtype)
+        ⟨(β : F), by rw [← hI]; exact β.property⟩ := by
   subst I' J'
   rfl
 
@@ -107,11 +135,30 @@ def rayTraceQuotientDualResidueEquiv
         ⟨(β : F), by
           rw [rayDualResidueNumerator_one]
           exact β.property⟩ := by
-  exact quotientPresentationEquiv_mk _ _ _ _ (traceNumerator_eq m) traceDenominator_eq β
+  letI := rayTraceQuotientModule m hm
+  letI := (traceQuotient_torsion m hm).isScalarTower (S := NumberField.RingOfIntegers F)
+  letI := (rayDualResidueModule_isTorsionBySet m 1).isScalarTower
+    (S := NumberField.RingOfIntegers F)
+  -- Compare the two maps before substituting the concrete quotient presentations.
+  suffices ∀ (f : fractionalIdealQuotient
+          ((m : FractionalIdeal (NumberField.RingOfIntegers F)⁰ F)⁻¹ * codifferentFractionalIdeal F)
+          (codifferentFractionalIdeal F) ≃ₗ[NumberField.RingOfIntegers F]
+        fractionalIdealQuotient (rayDualResidueNumerator m 1) (rayDualFractionalIdeal 1))
+      (g : rayTraceQuotient m ≃ₗ[NumberField.RingOfIntegers F ⧸ m] rayDualResidueModule m 1),
+      g = LinearEquiv.extendScalarsOfSurjective Ideal.Quotient.mk_surjective f →
+      g (fractionalIdealQuotientMk _ (codifferentFractionalIdeal F) β) =
+      f (fractionalIdealQuotientMk _ (codifferentFractionalIdeal F) β) by
+    exact (this (quotientPresentationEquiv _ _ _ _ (traceNumerator_eq m) traceDenominator_eq)
+      (rayTraceQuotientDualResidueEquiv m hm) rfl).trans
+      (quotientPresentationEquiv_mk _ _ _ _ (traceNumerator_eq m) traceDenominator_eq β)
+  intro f g he
+  subst g
+  rfl
 
 def rayTraceQuotientGenerator
     (m : Ideal (NumberField.RingOfIntegers F)) (hm : m ≠ ⊥) : rayTraceQuotient m :=
-  (rayTraceQuotientDualResidueEquiv m hm).symm
+  letI := rayTraceQuotientModule m hm
+  traceGeneratorImage (rayTraceQuotientDualResidueEquiv m hm).symm
     (rayDualResidueGenerator m 1 hm one_ne_zero)
 
 theorem rayTraceQuotientGenerator_bijective
@@ -120,15 +167,8 @@ theorem rayTraceQuotientGenerator_bijective
     Function.Bijective (LinearMap.toSpanSingleton (NumberField.RingOfIntegers F ⧸ m)
       (rayTraceQuotient m) (rayTraceQuotientGenerator m hm)) := by
   letI := rayTraceQuotientModule m hm
-  have he : (LinearMap.toSpanSingleton (NumberField.RingOfIntegers F ⧸ m)
-      _ (rayTraceQuotientGenerator m hm) : _ → _) =
-      (rayTraceQuotientDualResidueEquiv m hm).symm ∘
-        LinearMap.toSpanSingleton (NumberField.RingOfIntegers F ⧸ m) _
-          (rayDualResidueGenerator m 1 hm one_ne_zero) := by
-    funext k
-    exact ((rayTraceQuotientDualResidueEquiv m hm).symm.map_smul k _).symm
-  rw [he]
-  exact (rayTraceQuotientDualResidueEquiv m hm).symm.bijective.comp
+  exact traceGeneratorImage_bijective (rayTraceQuotientDualResidueEquiv m hm).symm
+    (rayDualResidueGenerator m 1 hm one_ne_zero)
     (rayDualResidueGenerator_bijective m 1 hm one_ne_zero)
 
 def rayTraceGeneratorChar
@@ -179,23 +219,16 @@ theorem rayTraceQuotientGenerator_lift_coprime
               codifferentFractionalIdeal F) := by
   letI := rayTraceQuotientModule m hm
   intro z hz β hlift
-  let e := rayTraceQuotientDualResidueEquiv m hm
-  have hz' : Function.Surjective (fun k : NumberField.RingOfIntegers F ⧸ m => k • e z) := by
-    intro y
-    obtain ⟨k, hk⟩ := hz.2 (e.symm y)
-    refine ⟨k, ?_⟩
-    change k • z = e.symm y at hk
-    change k • e z = y
-    rw [← e.map_smul, hk, e.apply_symm_apply]
+  have hz' := surjective_smul_of_equiv (rayTraceQuotientDualResidueEquiv m hm) z hz.2
   have hβ : (β : F) ∈ rayDualResidueNumerator m 1 := by
     rw [rayDualResidueNumerator_one]
     exact β.property
   have hlift' : Submodule.Quotient.mk (p := rayDualResidueDenominator m 1)
-      ⟨(β : F), hβ⟩ = e z := by
+      ⟨(β : F), hβ⟩ = (rayTraceQuotientDualResidueEquiv m hm) z := by
     rw [← rayTraceQuotientDualResidueEquiv_mk m hm β, hlift]
   simpa only [one_mul, rayDualResidueNumerator_one, rayCodifferent,
     codifferentFractionalIdeal, traceDualFractionalIdeal] using
-    rayDualResidueGenerator_lift_coprime m 1 hm hm1 one_ne_zero (e z) hz'
+    rayDualResidueGenerator_lift_coprime m 1 hm hm1 one_ne_zero (rayTraceQuotientDualResidueEquiv m hm z) hz'
       (β : F) hβ hlift'
 
 theorem rayTraceQuotientGenerator_exists_coprime_lift

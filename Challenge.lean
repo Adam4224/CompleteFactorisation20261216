@@ -101,6 +101,9 @@ end BitXHeap
 
 open BitXHeap
 namespace BitYBatch
+-- Keep this definition's list matcher separate from BitXHeap.value's.
+-- In Solution the two definitions are compiled in separate modules.
+set_option bootstrap.genMatcherCode false in
 /-- A one marks each following data bit. -/
 def tagged : Word → Word
   | [] => []
@@ -144,11 +147,11 @@ namespace PaperTheorem
 def PrimitiveDirichletGRH : Prop :=
   ∀ (m : ℕ) [NeZero m] (χ : DirichletCharacter ℂ m) (s : ℂ),
     χ.IsPrimitive → χ ≠ 1 → 0 < s.re → s.re < 1 →
-      DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2
+      DirichletCharacter.LFunction χ s = 0 → s.re = 1 / (2 : ℕ)
 
 /-- The logarithmic scale in the subexponential bound. -/
 def scale (N : ℕ) : ℝ :=
-  (Real.log (N : ℝ)) ^ (1/3 : ℝ) * (Real.log (Real.log (N : ℝ))) ^ (2/3 : ℝ)
+  (Real.log (N : ℝ)) ^ (1/3 : ℝ) * (Real.log (Real.log (N : ℝ))) ^ ((2 : ℕ)/3 : ℝ)
 
 /-- Composite numbers tending to infinity. -/
 def compositeAtTop : Filter ℕ :=

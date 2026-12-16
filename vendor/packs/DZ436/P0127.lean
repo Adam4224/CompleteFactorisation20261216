@@ -1836,20 +1836,8 @@ theorem
       IsNonarchimedeanLocalField.IsUnramifiedValuedExtension D M :=
     padicCompletedStandardChangedCompositum_isUnramifiedValuedExtension
       p u n
-  have hM :
-      IsLocalRing.ResidueField
-          (localCompleteDVF M).valuation.valuationSubring =
-        𝓀[M] := by
-    rw [localCompleteDVF_valuation_eq M]
-    rfl
-  have hD :
-      IsLocalRing.ResidueField
-          (localCompleteDVF D).valuation.valuationSubring =
-        𝓀[D] := by
-    rw [localCompleteDVF_valuation_eq D]
-    rfl
-  cases hM
-  cases hD
+  -- The residue fields are definitionally equal. Use the homomorphism
+  -- directly to avoid transporting the proof through two equality recursors.
   apply
     galoisGroupResidueAlgEquivHomOfIsIntegralClosure_injective_of_unramifiedValuation
       D M
