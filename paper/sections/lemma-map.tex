@@ -1,0 +1,239 @@
+\section{From the mathematical lemmas to Lean}\label{sec:lemma-map}
+
+The names below are searchable in the Lean sources. Where the paper
+combines several estimates, we give the steps in proof order and
+indicate which bound each supplies. Some asymptotic statements in the
+paper summarise inequalities inside a proof.
+
+\begingroup
+\raggedright
+\subsection*{The public statement and the private samples}
+\reader{Theorem~\ref{thm:main} and Appendix~\ref{sec:interface}}
+\decl{OneNorm.completeFactorisation} collects the full statement.
+\decl{PaperTheorem.dirichletAssumptions_iff} relates the two forms of
+the analytic hypotheses. Start at \decl{PaperTheorem.complete} for
+the machine and correctness, \decl{PaperTheorem.eventualBound} for
+the time bound and \decl{PaperTheorem.compositeBound} for its
+restriction to composites.
+
+\reader{Lemma~\ref{ar:switch}}
+\decl{KalaiClassLaw.completed_class_mass} gives the class law.
+\decl{KalaiCompositeHalving.actual_class_fibre_half} counts successful
+choices, including early exits, in a class fibre.
+\decl{MainPrivateObservedLedger.exact_trace_half} gives the half
+bound for eligible arrays on any fixed public trace.
+
+\reader{Lemma~\ref{ar:private}}
+For distinct classes and the product count see
+\decl{PrivateWindowPopulations.samplerClasses} and
+\decl{PrivateWindowMinimum.covered}. The rich coset is obtained in
+\decl{LatePrivateSourceCoverage.actual}. The successive screen bounds
+are \decl{MainPrivatePrefixMass.prefix_bound} and
+\decl{MainPrivatePrefixRate.uniform_rate}. The estimate for \(K_N\)
+is \decl{MainPrivateGenusLimit.roughLimit}.
+
+\reader{The bounded class sampler and screens}
+See \decl{ExactClassProposalBounds.native} for the mass of a
+canonical representative, \decl{BoundedClassDraw.original} for
+bounded retries and \decl{ReachedPrintedClassBudget.retention}
+for the array comparison. The list invariant and the final veto
+are \decl{MainPrivateScreenReports.advance_exact},
+\decl{MainPrivateScreenReports.launchable} and
+\decl{BitPrivateBandTest.ready_iff}.
+
+\reader{Section~\ref{ar:descent} and Theorem~\ref{ar:caller}}
+\decl{RetainedPivotMarkCore.eighth} bounds the fraction of bad marks.
+\decl{BitArithmeticVerifiedSources.numerical} gives the combined
+lower bound \(41013/(524288K_N)\) before the global cutoff.
+
+\reader{Proposition~\ref{prop:ontime} and Appendix~\ref{sec:tapes}}
+\decl{BitTape.Pre.fits} covers the preliminary branch.
+For the main branch see \decl{BitTape.PreHit.Main.Bundle.budget}
+and \decl{BitTapeSharpBridgeVerified.credit}. The latter uses the
+passage from the private record to the public computation in
+\decl{BitTape.Private.Capture.Boot.complete} and
+\decl{BitTape.Sharp.public_paid}. For the output encoding see
+\decl{BitTape.Packing.spec}. The branch choice enters in
+\decl{BitTape.Mix.route}.
+
+\reader{Section~\ref{sec:uniform}}
+\decl{BitTape.Panel.positive}, \decl{BitTape.Panel.selected} and
+\decl{BitTape.Panel.average} give positivity, the contribution of a selected index
+and the mean cap bound. The unused coins after failure are treated
+in \decl{BitTape.Retry.fail_map}. See \decl{BitTape.Retry.summary}
+for repeated trials, \decl{BitTape.Node.cost} for one node and
+\decl{BitTape.DFS.limsup_printed} and \decl{BitTape.DFS.certify}
+for the full recursion.
+
+\clearpage
+\subsection*{Probability comparisons in Theorem~\ref{ar:caller}}
+
+\reader{Lemma~\ref{ar:localquota}. Local exhaustion}
+The application to the list of source requests is in
+\decl{LatePrivateSourceList.completed}. Its total omission bound
+is \decl{LateSlotFailureBudget.affordable}. For pivot searches on
+a reached archive see \decl{LateOpenedAuxiliaryQuota.fixed}.
+
+\reader{Lemma~\ref{ar:adaptive}. Fixed endpoints}
+For a fixed shared class and fixed public choices,
+\decl{MainPrivatePostQuota.fibre} counts the full mass of replies
+that give a factor directly and at least half the mass of replies
+that give a certificate.
+It uses \decl{KalaiPhysicalPrivateRow.adaptive_physical_success},
+the same sign comparison as the fixed-trace result above.
+\decl{MainPrivatePostQuota.fixed_shared_reply} therefore bounds
+the success mass below by half the combined mass of these replies.
+
+The continuation may depend on the log at the row quota.
+\decl{MainPrivateEpochProbability.fresh_post} averages over its
+fresh coins, applying the continuation bound only to logs that
+reach the quota. For the unused suffix of a finite reader see
+\decl{FairStoppedSuffix.Reader.uniform_suffix}.
+
+\reader{Lemma~\ref{ar:rare}. Conditional losses}
+\decl{LatePrivateQuota.native} bounds the shortage and the six visit
+events. The functions \decl{LateEpochMargins.pre} and
+\decl{LateEpochMargins.post} specify the conditional bounds.
+\decl{LateEpochMargins.eventual} proves that half their product
+eventually exceeds or equals \(1/4\).
+\decl{LatePrivateAverage.fromReached} averages over the earlier
+public choices and the shared class. \decl{LateOpenedEpochRate.actual}
+applies it with the varying raw limit \decl{LatePrivateCutoffs.raw}
+and counters \decl{LatePrivateCutoffs.caps}. Here \(k\) indexes
+the schedule. In the fixed-trace lemma the same letter denotes
+any exponent \(b\) with \(\operatorname{cap}(N)\le 2^b\).
+\decl{KalaiOuterAcceptance.scale_covers} supplies this bound
+independently of the schedule.
+
+\reader{Lemma~\ref{ar:setup}. Field and probe choices}
+See \decl{LateOriginalSetupFloor.actual} for the setup probability
+and \decl{LateOpenedProbeMask.usableFloor} for the average over
+probes. The two enter \decl{BitAbsoluteSeededSuccess.setupContribution}.
+
+\reader{Lemma~\ref{ar:packet}. Finite proposals}
+\decl{OriginalRationalFieldDraw.finiteLaw} identifies the law on
+success. \decl{OriginalRationalFieldCap.single} bounds one pair's
+failure. The product estimate \decl{LatePacketSurvival.original}
+gives \decl{LateSharpPacketRate.live}. For the stopped calculation
+see \decl{LateStoppedFactorRate.attached} and
+\decl{BitAbsoluteSeededSuccess.packet}.
+
+\reader{Lemma~\ref{ar:literal}. Actual public return}
+\decl{BitEpochSuccessFibre.row_price} compares successful replies.
+\decl{BitEpochSuccessFibre.rows_bound} averages the literal
+calculation over compatible classes at fixed endpoints.
+\decl{BitEpochSuccessDisintegration.shared} includes early exits.
+\decl{BitEpochSuccessBit.numeric} supplies the half factor for the
+calculation on encoded classes.
+
+\reader{Lemma~\ref{ar:bounded}. Adaptive requests}
+The induction in \decl{AdaptiveClassDraw.lower} is applied with
+\decl{ReachedPrintedClassBudget.retention} in
+\decl{BitEpochSuccessContinuation.good_lower}. This gives
+\(3/8\) of the comparison mass. \decl{BitSeededSuccess.lower}
+passes to one finite word.
+
+\clearpage
+\subsection*{The numerical schedule and shared fields}
+\reader{Appendix~\ref{sec:schedule}}
+For the margins and the decrease to a child see
+\decl{NativeLateMainSchedule.interior},
+\decl{LateAuxiliarySchedule.reserve} and
+\decl{LateAuxiliarySchedule.physicalDrop}. The two cutoff rates are
+\decl{LatePrivateCutoffs.counter_limit} and
+\decl{LatePrivateCutoffs.raw_limit}. Follow
+\decl{PrintedScheduleCoefficient.upper} and
+\decl{PrintedScheduleCoefficient.endpoint} for the limiting
+coefficient and \decl{BitYCutoff.f_limit} for the integer deadline.
+
+\reader{Rational populations in Appendix~\ref{ar:counts}}
+The passage from ratios to products and the prime large sieve are
+\decl{NativeWeightedRationalEnergy.markedRatioToProduct} and
+\decl{PrimeSieve.primeLargeSieve}. The resulting energy estimate
+and its sampled version are
+\decl{NativeWeightedRationalSieve.originalEnergy} and
+\decl{RationalSampling.sampledEnergy}. For a single short interval
+see \decl{SmoothShortSieve.numeratorShort} and
+\decl{ShortFormula.ratio}.
+
+\reader{Lemmas~\ref{ar:mesh} and~\ref{ar:pattern}}
+The room for the progression estimates enters via
+\decl{NativeLateMainSchedule.interior} and
+\decl{LateAuxiliarySchedule.reserve}. See
+\decl{SmoothShortSieve.numeratorShort} and
+\decl{ShortFormula.ratio} for the finite sieve estimates and
+\decl{PhasePooling.proxyTransfer} for the proxy in a given phase.
+
+\reader{Lemmas~\ref{ar:project} and~\ref{ar:progression}}
+For the projection in~\eqref{ar:projection} and its error terms
+use \decl{DeterminantTransfer.periodEnergy} and
+\decl{PhysicalDeterminantPrices.physical}. The central progression
+bound is assembled in \decl{PhysicalCentralRows.fromGRH}.
+
+\reader{Lemma~\ref{ar:angle} and the second moment}
+Follow the positive estimate in \decl{PhysicalPositiveLaw.fromCentral}
+and the near-angle count in \decl{LateInternalNearBounds.actual}.
+The combination appears in \decl{PhysicalAllAngle.fromRH}.
+
+\reader{Lemma~\ref{ar:relative}, tail probabilities}
+The failure event is \decl{FiniteRealizedTail.failure}. The bounds
+for a main source, an internal search and an auxiliary search are,
+respectively, \decl{NativeLateMainOwnRealizedTail.original},
+\decl{LateInternalRealizedTail.original} and
+\decl{LateAuxiliaryRealizedTail.allRows}.
+
+\reader{Lemma~\ref{ar:propagate} and Proposition~\ref{ar:supply}}
+For the cost of failed children see
+\decl{LateInternalOriginalDebit.all},
+\decl{LateRecursiveTreePrice.cumulative} and
+\decl{LateMainSourceDebit.original}. The average over source primes
+is \decl{LateMainSourceIncidence.averaged}. The simultaneous band
+estimate is \decl{LateMainSourceAllOctaves.actual}. In the proof of
+\decl{LateAuxiliaryPoolSupply.oneSlot} the two error terms sum to
+at most \(16\exp(-H)+D^{-1}\). Its conclusion retains the weaker
+bound \(1/2\) used in \decl{LateAuxiliaryPoolSupply.cover}.
+
+\clearpage
+\subsection*{Extraction, probes and the sparse solve}
+\reader{Lemma~\ref{ar:extract} and the elliptic test}
+The genus-two input and point count are
+\decl{BitGenusCM.CM.jacobian_input} and
+\decl{BitGenusVerifiedHandoff.pointCount}. See
+\decl{GuardedCantorRecognition.branchStageBudget} for the work and
+\decl{SmallFactorTreeGuarantee.allInputs} for the whole tree.
+\decl{MainExecutedRationalGate.allReports} specialises the tree
+estimate to failure probability at most \(1/16\) for a rational report.
+For the elliptic family follow \decl{BitEllipticCMTrace.existence}
+and \decl{BitVeluFamilyCompositeSource.target}. The exceptional
+primes and the failure bound on the remaining inputs are treated in
+\decl{NumericalPrimeBands.octave} and
+\decl{FastEllipticTargetBranch.cleanBranchFailure}.
+
+\reader{The confidence budget}
+For the counts see \decl{SmallPart.trials},
+\decl{FastEllipticSchedule.width} and \decl{FastEllipticSchedule.trials}.
+The probability comparisons use \decl{LatePrivateReports.jointPrice},
+\decl{LatePrivateSourceList.completed},
+\decl{LateSlotFailureBudget.affordable} and
+\decl{LateOpenedAuxiliaryQuota.reported}.
+
+\reader{Appendix~\ref{ar:probes}}
+The two bounds of the lemma are
+\decl{ProbeGlobalDiscriminant.printed_class_bound} and
+\decl{ProbePolynomialDiscriminant.supported_quadratic_discriminant_bound}.
+For the proposition see \decl{BitArithmeticVerifiedSources.region}
+and \decl{BitArithmeticVerifiedSources.weighted} for the prime
+estimate, \decl{LateUniformPhysicalProbes.actual} for simultaneous
+separation and \decl{BitYProbeCount.price_poly} for the work.
+
+\reader{Lemma~\ref{lem:sparse} and reconstruction}
+\decl{SparseForwardRecovery.exact_recovery} gives the algebraic
+recovery step. See \decl{SparseFiniteSolver.printed_price} for
+the failure bound over field elements and \decl{BitTape.Law.raw_failure}
+for the corresponding count on binary words. See \decl{BitTape.Pipeline.physical} and
+\decl{BitTape.Pipeline.priced} for the run and its cost. For clearing
+denominators, lifting and comparing signs see
+\decl{FieldReconstruction.certificate},
+\decl{HenselCertificate.reconstruct} and
+\decl{LiteralPublicFieldRoot.answer_reference}.
+\par\endgroup

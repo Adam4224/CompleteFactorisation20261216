@@ -1,0 +1,155 @@
+\section{Sources of the construction and the formal proof}\label{sec:sources}
+
+\subsection{The factoring algorithm}
+
+The coefficient comes from the heuristic analysis of the general number
+field sieve by Buhler, Lenstra and Pomerance \cite{blp}. Coppersmith
+studied reuse across polynomials \cite{coppersmith}. Lee and Venkatesan
+distinguish obtaining a congruence of squares from obtaining a factor
+\cite[Theorems 2.1 and 2.3]{leeVenkatesan}. The distinction matters
+here because the algorithm selects a dependency using public data.
+The factoring-connection project and Cogentic's construction are
+precedents for keeping roots private during public relation processing
+\cite{nielsen,cogentic}. In particular, compare Cogentic's Definitions
+4.5 and 6.1 and Lemma 4.6. Brox's parameter study \cite{brox} concerns
+that line of work.
+
+The closest algorithmic sources are the two KeyBreak manuscripts
+\cite{keybreak2,keybreak3}, denoted II and III below. The following
+locations identify what carries over to the present argument.
+\begin{itemize}
+\item II, Appendix B and III, Appendices A--B give the random field,
+search boxes and rational populations. The Gaussian comparison and the
+pair calculation follow the programme of II, Appendix C and III,
+Sections C.1--C.2. For the lattice Gaussian principle see also
+\cite[Lemma 2.8]{micciancio}. The physical cells here require their own
+divided lattice and determinant estimates.
+\item III, Sections D.1--D.3 analyse recursive reuse of a field.
+II, Appendix E and III, Appendix E supply the two recognition procedures,
+partial extraction and local search quotas. The summation over dyadic
+prime bands in II, Section F.2 is important to the cost of finding a
+private row. Sulmone's corrections \cite[Section 3]{sulmone} concern
+admissible roots, progression spacing, inequality directions and empty
+search domains. The joint calculation must also allow two parents
+and a shared child.
+\item The prime probes, square certificates and marked sparse solver
+adapt II, Sections G.3--G.11 and III, Sections F.2 and H.1. The
+auxiliary constraint in III, Lemma 7.2 survives. The two private
+completions in III, Definition 7.1 account for two units of logarithmic
+mass on the scale $\frac12\log N$. Here the five windows cover one
+unit. The algorithm already knows the common norm and cancels it
+using a parity column and the power of the common norm in the private root.
+\end{itemize}
+
+The private construction draws on factoring by ambiguous form classes
+\cite{schnorrLenstra,lp92}. For reduction, genera and the ideal
+classes of nonmaximal orders see Cox \cite[Sections 2, 3 and 7]{cox}.
+Lagarias \cite{lagariasForms} gives complexity bounds for reduction
+and composition. For division by two in quadratic class
+groups and a related use of form square roots in an indefinite cycle
+see \cite{bosma,bradford}. Bach and Kalai studied
+sampling integers together with their factorisations
+\cite{bach88,kalai}.
+
+The proposal here uses Kalai's decreasing chain.
+Charles's sampler \cite{charles} concerns ideals of bounded norm in
+a fixed number field. Here rejection and reduction must give the
+required class law in a varying quadratic order and preserve the
+relative signs conditional on the published ideal. For related questions
+of class sampling see \cite[Section 4]{seres}, and for conditional
+class-number bounds compare the corrected version of \cite{lls}. Modular square
+roots use the Tonelli--Shanks method \cite{tonelli,shanks}.
+
+\subsection{Arithmetic arguments}
+
+Hildebrand and Tenenbaum give the classical saddle point and local
+estimates for smooth integers \cite{ht86,ht93}. The pertinent
+comparisons are Theorems 1 and 3 of the first paper and Corollary 1.7
+and Theorems 5.1--5.2 of the survey. For twisted products and prime
+sums see \cite[Proposition 5.1 and Lemma 5.3]{lagariasSound} and
+\cite[Theorem 13.7]{mvBook}.
+
+Montgomery and Vaughan's large sieve and
+Hilbert inequality \cite{mvSieve,mvHilbert} provide comparisons for the
+separated frequency estimates. The proof derives the bounds at the
+actual endpoints. In particular, it uses bounded shifts and a divisor
+cover for arbitrary starting points, and counts eligible orders with
+the required parity directly. Compare the alternative estimates in
+\cite[Lemma 1(i)]{drappeau} and \cite[Theorem 1.3]{younis}.
+
+The elliptic test traces back to Lenstra \cite[Proposition 1.16]{lenstra87}
+and Lenstra and Pomerance \cite[Theorem 7.1]{lp92}. For ordinary traces
+compare Waterhouse \cite[Theorem 4.1]{waterhouse}. The proof constructs
+a curve by complex multiplication and reduction, then counts using
+prime-to-characteristic quotients. Background for these steps includes
+the prescribed-order construction \cite{broker,elkies}, the geometry
+of isogenies \cite{silverman,suthEC} and V\'elu's formulae \cite{velu}.
+
+Lenstra, Pila and Pomerance introduced the hyperelliptic smoothness
+test \cite{lpp1}. Their second paper \cite[Theorem 1.1]{lpp2} gives
+the quintic multiplicity estimate that motivates the uniform test.
+Its Sections 2--4 and 8 and Deligne's description of ordinary abelian
+varieties \cite{deligne} guide the lattice argument.
+
+The formal
+construction proves the needed point counts and separation for its
+periodic groups and marked quintics. It does not require a general
+classification theorem as a premise. For the divisor representation,
+its class-group interpretation and the composition and reduction
+algorithm see \cite{mumford,achter,cantor}.
+
+The field probes use the idea of detecting nonsquares by prime
+ideals \cite{adleman}. For the different and ideal norms see
+\cite[Lectures 6 and 12]{suthNT}. Classical comparisons for the
+prime counts and exceptional zeros are Lagarias and Odlyzko
+\cite[Theorem 9.2]{lagariasOdlyzko}, Winckler
+\cite[Theorem 8.2]{winckler} and Stark \cite[Lemma 8]{stark}.
+The probe argument here derives a weighted estimate using the
+Dedekind zero-free region described below. The quartic argument
+for the genus-two count separately treats descent to a quadratic
+subfield. For the algebraic square root step see Thom\'e \cite{thome}.
+
+\subsection{Algorithms and imported proofs}
+
+The deterministic witness search uses the Euler--Jacobi criterion
+\cite{solovayStrassen}. For conditional small-witness bounds compare
+\cite{miller,bach90}. The proof derives its own cutoff.
+
+The Frobenius tests use the finite-field factorisation principles
+surveyed in \cite{gathenPanario}. The probe routine uses the
+equal-degree splitting method of Cantor and Zassenhaus
+\cite{cantorZassenhaus} on a product of distinct linear factors.
+Its repetition limit is chosen in Appendix~\ref{ar:probes}.
+
+The sparse solver uses scalar Krylov sequences as in Wiedemann
+\cite{wiedemann}. It bounds failure by polynomial root counts
+\cite{schwartz} and recovers the recurrence by polynomial Euclidean
+division. For shift-register synthesis compare \cite{massey}.
+
+Tal \cite[Appendix B.1]{tal} describes stable splitting and merging on
+tapes. Bender et al.\ \cite[Sections 3.2--3.3]{bender} describe sorting
+entries by source and contributions by destination for sparse
+products. The transition counts here include the actual head movements.
+
+The development uses Lean 4, Mathlib and Batteries
+\cite{lean4,mathlib,batteries}. The intermediate all-character
+formulations follow the statements in the Alp{\"o}ge--Claude release
+\cite{grh,rubinstein}. No proof of RH or Dirichlet GRH is imported.
+Under RH, \texttt{PaperTheorem.dirichletAssumptions\_iff} proves the
+equivalence with the primitive nonprincipal hypothesis used here.
+
+The arithmetic proof imports the zero-free result of
+Cureton and Thorner \cite[Theorem 1.1]{dedekind} through its Lean
+formalisation \cite{dzLean}. Away from the pole it excludes zeros
+of Dedekind zeta functions for $\Re s>31/32$. The formalisation uses
+Yamaguchi's class field theory \cite{yamaguchi} and includes code
+adapted from Tau Ceti, LeanPool, the Imperial College FLT project and
+OpenAI \cite{tauCeti,leanPool,imperial,openaiMath}.
+
+The completion
+and analytic estimates use Ono's RiemannJensen development
+\cite{jensen}, including its port of the completed zeta package
+from \cite{flt}, and Prime Number Theorem and More \cite{pnta}.
+For cyclic quartics the proof uses the two-power embedding from
+Roblot's Kronecker--Weber development \cite{kw} and the cyclotomic
+subfield factorisation from Mennillo's arcs-bound \cite{arcs}.

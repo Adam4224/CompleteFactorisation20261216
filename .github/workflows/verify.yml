@@ -1,0 +1,46 @@
+name: Verify release
+on:
+  workflow_dispatch:
+    inputs:
+      authority:
+        description: "Choose the basis on which you are running the public mechanical preflight."
+        required: true
+        type: choice
+        options:
+          - "Choose an authorisation"
+          - "I am a responsible author or maintainer"
+          - "I have approval from a responsible author or maintainer"
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify source inventory and generated certificates
+        run: |
+          python3 -B scripts/sources.py
+          python3 -B scripts/generators.py
+      - name: Install TeX packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-extra texlive-science
+      - name: Rebuild the paper and check citations
+        run: python3 -B scripts/paper
+
+  palomar:
+    needs: sources
+    if: ${{ inputs.authority != 'Choose an authorisation' }}
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: preflight001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"comparator_config_path":"comparator.json","authorization_relationship":${{ toJSON(inputs.authority) }}}

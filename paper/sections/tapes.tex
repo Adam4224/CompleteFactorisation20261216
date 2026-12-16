@@ -1,0 +1,202 @@
+\section{How the tape bounds are obtained}\label{sec:tapes}
+The transition counts in Proposition~\ref{prop:ontime} include the
+time to locate a record. We describe the local storage first, then
+the passes that read a growing archive.
+
+\subsection{Local computation and stopping}
+On a stack the current symbol is the top. A push moves left to a
+blank cell, then writes. A pop clears the current cell, then moves
+right. Idle and replace operations can be padded.
+
+A fixed finite
+control holds the pending operations and the next state between
+the two transitions. In the random case the decision to ask for a
+bit and the pending operations depend only on the original state,
+the scanned symbols and, when requested, that bit. A finite program
+can link subroutines by fixed assignments of distinct ports to tapes.
+The link is static even when a routine is invoked many times.
+
+Finite trees are represented in preorder, with \(1\) for a leaf and
+\(0\) followed by two encodings for a pair. A local evaluator can
+use linked records for closures and arguments. A computation with
+at most \(c\) visits on trees of total input and exported width
+\(h\) has a fresh sequential implementation costing
+\(O((c+h+1)^3)\) ticks.
+
+For clarity, allocate a bounded number of
+cells of the abstract store per input symbol and per visit.
+There are \(O(c+h+1)\) such records. Store references as unary
+offsets, giving a whole-store length \(O((c+h+1)^2)\).
+
+A sweep
+can locate a record by consuming one tally per delimiter, copying
+the addressed fields and restoring the scanned part. The same
+estimate covers a push, a lookup and the restoration of a saved
+return address.
+
+Import and export require a bounded number of
+visits per symbol of their trees. Clear the entire temporary store
+at return. The bound applies to the actual exported tree. It would
+not justify expanding every captured environment.
+
+For a finite-prefix reader, a deterministic observer distinguishes
+a complete read from a shortage. On a shortage append exactly one
+fresh bit to a buffer and repeat. The bounded observer uses at most
+\(10c+2\) calls and a buffer of at most \(10c+1\) bits at visit
+bound \(c\).
+
+Compare the incomplete run with the same run supplied its missing
+tail. Each newly requested constructor requires a visit, with
+the fixed tags for the input spine. The final buffer is precisely
+the prefix up to the first completion. The controller never obtains
+the rest of the random tape as an argument.
+
+\paragraph{Cost of drawing and storing the probes.}
+For probe sampling the visit bound is a polynomial in \(n_b\)
+times the larger of the main and auxiliary degree factorials.
+Indeed the proposal counts in Appendix~\ref{ar:probes} have this
+form, and the bounded numerical routines per proposal have
+polynomial cost in the input width. Stirling's estimate gives
+\[
+ \log(d!)/H\to\delta/3,\qquad
+ \log(d_u!)/H\to\delta_u/3=A/2 .
+\]
+The last equality is needed before taking the fourth power.
+Repeated observation costs one factor for the calls and three for
+the local evaluator, giving rate \(2A\). The fixed setup preceding
+it uses short data, including enumeration of \(2^{O(d+d_u)}\)
+binary candidates, of rate zero.
+
+Replaying the whole prefix for every subsequent relation would be
+too expensive. The controller instead counts the probes in each
+field, generates their indices and materialises the replies once.
+A countdown generates the indices in decreasing order, so pushing
+places them in increasing order on the receiving stack.
+
+A single
+query can rerun the computation on the saved transcript, returning
+only the prime and its root. This time the transcript is present,
+so one cubic bound suffices. There are polynomially many requests,
+each with polynomial output width. Their total rate is \(3A/2\).
+The duplicate prefix is then erased and the short table is retained.
+
+\subsection{Frames and the private log}
+At a source request let \(r,a,c\) be the remaining raw, algebraic
+and candidate counters. Let \(W_0\) bound the width of a local
+record, and \(R_0,A_0,C_0\) bound the work per call of
+the respective kinds. Apart from separately charged child traversals
+one frame admits the following bound for a fixed exponent \(j_0\):
+\[
+ (r+1)(W_0+2)^{j_0}+rR_0+aA_0+cC_0.
+\]
+To verify it, save the local record once, invoke a trial, and read
+the two charge flags before its outcome. On rejection decrement
+\(r\), and decrement \(a,c\) precisely for the flags that fired.
+The decrease in the displayed bound is at least the cost of the trial.
+
+Testing the outcome reads only
+the header. A successful payload remains in place while the two
+prefixes are discarded. An exhausted frame exits without another
+trial.
+
+Entry to a child pushes a suspended parent and reduces
+the remaining rank. Returning restores that same parent. Induction
+on rank and then on the residual counters sums the displayed charges
+over the reached tree. The size of a live path and the number of
+candidate subtrees are of rate zero by the depth argument in
+Section~\ref{sec:prices}. This justifies the use of a fixed set
+of tapes for arbitrarily many calls.
+
+A numerical screen loops over short operations. For example the
+genus-two call draws eight binary coordinates, builds its guarded
+pair of polynomials, and makes the prescribed chain of additions.
+A failed inversion is routed to the gcd test. The current point,
+modulus, coordinates and loop counters have polynomial bit width.
+Traversing the primes or scalar schedule is charged to the loop
+bound of Lemma~\ref{ar:extract}.
+
+The elliptic case uses the same
+discipline for each bounded draw and point operation. The factor
+list scan splits only on verified factors and returns prime powers
+with their actual multiplicities. Its live local state includes
+the remaining cofactor. It never includes the archive of previous
+private trials.
+
+There are three possible actions at a private slot. A failed or
+discarded draw can advance the counter, a divisor can force an
+early exit, and a retained row can advance the row count or
+complete the panel. Store the observations, retained records
+and private scalars on different stacks in reverse chronology.
+The current slot makes no copy of the accumulated stacks.
+
+Count the local work once per slot and each screen once per
+visit. Each launch makes at most \(n_b\) prime requests.
+Stopping early can only decrease these counts. Summing these inequalities
+gives the screen and launch bounds in Section~\ref{sec:prices}.
+At the end a single reversal per stream restores chronology,
+including the original slot numbers. The endpoint comparison
+uses precisely the scalars stored at those numbers.
+
+\subsection{From the archive to the solver}
+We implement the ordering passes by stable binary partition
+\cite[Appendix~B.1]{tal}. Appendix~\ref{sec:linear} gives the
+corresponding sparse-product bound.
+
+Scan the retained rows for high rational primes. The field queue
+processes the ordered requests while preserving the field table
+and either reports a split or produces the pivot records. Pack the
+private rows followed by the pivot rows.
+
+Give a matrix index to
+\emph{every} row, even if all its flags cancel. Preserve separately
+the original private slot number for subsequent lookup. In a
+local pass per row cancel equal flags modulo two, measure the
+largest key, then sort and assign dense column ranks.
+
+If the
+maximum code width is \(d_0\) and there are \(M\) rows,
+\(\ell(M)+d_0+1\) bits suffice for the temporary ranks, because
+the surviving keys in one row are distinct. This constructs the
+matrix of Lemma~\ref{lem:sparse} with no externally supplied
+column numbering. All record widths have rate zero and the
+number of records has rate at most \(A\). Thus both \(M\) and
+the total incidence count have rate at most \(A\).
+
+A matrix index addresses the retained archive, whose size has rate
+\(A\). The private scalar log, by contrast, can have rate
+\(A+\zeta/4+S_5\). A draw that supplies no retained row can still
+leave a scalar record. Scanning that log separately for each
+selected row would lose the time bound.
+
+Instead the machine filters
+the archive, sorts the selected absolute slot numbers and merges
+them in strictly increasing order with one chronological scan of
+the log. Apart from polynomial factors in the record widths the
+merge is linear in the combined lengths. The log has rate below
+\(2A\), and even quadratic work on the retained indices fits
+\(2A\).
+
+For every second selected private scalar the machine inserts
+one copy of the common norm \(m\) into the product. With \(2j\)
+selected slots this yields the private root \(m^j\prod h_i\).
+The machine also groups and reduces the signed rational contributions.
+
+For the field
+part a descriptor carries the slot, modulus, evaluation point,
+low coefficients of the monic polynomial and signed leading
+coefficient. Filter the selected bodies by slot, expand the
+multiplicities and multiply the streamed factors in order.
+The modular accumulator survives between field calls.
+
+There are
+at most \(n_b+1\) descriptors, and a factor return can stop the
+loop early. The deterministic arithmetic and the rewind costs
+are covered by Appendix~\ref{sec:linear}. The final comparison
+therefore receives the two roots for the same choice of rows.
+
+In this construction the rate-zero local bounds multiply the
+number of calls made. The accumulated streams appear only in
+the scans where their full lengths have been allowed for.
+The outer timer, the candidate checks and the stack erasure on an
+interrupted run are charged even when none of the algebraic
+invariants of an accepting computation hold.

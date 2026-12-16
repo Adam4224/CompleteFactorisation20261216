@@ -1,0 +1,36 @@
+NOTICE, arcs-bound
+
+This repository contains a Lean 4 development by Antonio Mennillo, released under
+AGPL-3.0-or-later. It continues the paper «Arcs of ∏(1+z^p)», deposited on 3 November 2026,
+doi 10.5281/zenodo.23920389.
+
+THE BOUND
+Every conclusion here grows from one statement, the bound in ArcsBound/Premessa.lean. It is an
+intermediate statement of the formal proof announced by Levent Alpöge on 20 November 2026, and his
+archive proves it. No file of that proof is included here or required by this repository.
+
+WHAT IS ALPÖGE'S
+The bound and its proof.
+
+FROM THE BOUND TO THE ZEROS
+Two separate formalisations take this step. Alpöge's proof takes it at its end, as the expositions
+of 22 November 2026 (prepared for M. Rubinstein) and of 27 November 2026 (S. Slijepčević) describe.
+This repository takes it with its own receiver, written without his code. Both rest on the windowed
+form of Landau's theorem, a classical result listed below.
+
+WHAT IS ARCS
+The arcs of ∏(1+z^p), their heights and Proposition 3, from the paper of 3 November 2026. Their
+definitions are imported from arcs-algo.
+
+WHAT IS CLASSICAL
+Landau's theorem and its windowed form, which goes back to Kátai (1967) in the line of Turán,
+Knapowski and Pintz; the conditional estimates of von Koch and Davenport, used as named hypotheses;
+the theorem of Kronecker and Weber, cited and not used.
+
+DEPENDENCIES
+Mathlib (Apache-2.0), and lean-base and arcs-algo (AGPL-3.0-or-later, same author), each at a pinned
+commit listed in README.md.
+
+HOW THIS WAS WRITTEN
+The formalisation was written with the help of AI assistants, and every statement is checked by the
+Lean kernel.

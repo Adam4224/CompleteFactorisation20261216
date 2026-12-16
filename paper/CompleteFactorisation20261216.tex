@@ -1,0 +1,168 @@
+% !TeX program = pdflatex
+% Copyright 2026 Adam Brown. CC BY 4.0. See LICENSE.
+\documentclass[a4paper,11pt]{article}
+\usepackage[top=26mm,bottom=27mm,left=28mm,right=28mm,headheight=22pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,booktabs,xcolor,enumitem,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{libertine}
+\usepackage{fix-cm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage{microtype}
+\definecolor{ink}{HTML}{142F43}
+\definecolor{teal}{HTML}{006560}
+\definecolor{rulecol}{HTML}{90B6B2}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Complete Integer Factorisation at the Heuristic Number Field Sieve Constant L\_N[1/3, (64/9)\textasciicircum{}(1/3)]},
+pdfauthor={Adam Brown},pdfsubject={An extension of KeyBreak's multilevel descent with a Lean 4 formalisation},
+colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,bookmarksnumbered=true}
+\urlstyle{same}
+\newcommand{\decl}[1]{{\small\ttfamily\nolinkurl{#1}}}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.6pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\jot}{4pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.7em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}COMPLETE INTEGER FACTORISATION}
+\fancyhead[R]{\small\sffamily\color{teal}Adam Brown}
+\fancyfoot[L]{\small\sffamily\color{teal}16 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height .45pt\hfill}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}
+  {-3ex plus -1ex minus -.2ex}{1.35ex plus .2ex}{\normalfont\Large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}
+  {-2.4ex plus -.7ex minus -.2ex}{.85ex plus .2ex}{\normalfont\large\bfseries\color{teal}}}
+\makeatother
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\rate}{\mathcal R}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\ord}{\mathcal O}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\reader}[1]{\par\medskip\noindent{\color{teal}\sffamily\bfseries #1}\enspace}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\small\color{teal}COMPUTATIONAL NUMBER THEORY\hfill 16 DECEMBER 2026}\par
+\noindent{\color{rulecol}\rule{\linewidth}{.6pt}}\par
+\vspace{3mm}
+{\raggedright\color{ink}\fontsize{23}{26}\selectfont\bfseries\boldmath
+Complete Integer Factorisation at the\\
+Heuristic Number Field Sieve Constant\\
+\(L_N[1/3, (64/9)^{1/3}]\)\par}
+\vspace{2.5mm}
+\noindent{\large\itshape\color{teal}An extension of KeyBreak's multilevel descent with a Lean~4 formalisation}\par
+\vspace{2mm}
+\noindent{\large Adam Brown}\par
+\smallskip
+\noindent{\small\textbf{\color{teal}Paper and Lean verification}\enspace
+\url{https://github.com/Adam4224/CompleteFactorisation20261216}}\par
+\vspace{3mm}
+\noindent\begin{minipage}{\linewidth}\small
+\textbf{\color{teal}Abstract.}
+In 1993 Buhler, Lenstra and Pomerance predicted a leading coefficient of
+\((64/9)^{1/3}\) for the general number field sieve (GNFS). The question of proving a bound this strong for
+arbitrary inputs has remained open for more than three decades. Under the Riemann hypothesis and Dirichlet GRH,
+we give an algorithm whose upper bound matches the GNFS heuristic
+coefficient. It returns the complete prime factorisation of every
+\(N\ge2\) almost surely and is correct whenever it halts. We extend
+KeyBreak's multilevel descent by using one public ideal norm per
+private sample. A symmetry of the private data gives a split with
+probability at least one half on the relevant successes. The Lean
+proof counts expected transitions of one fixed probabilistic multitape
+machine, including failed trials, data movement and output.
+\end{minipage}
+
+\medskip
+\noindent{\color{rulecol}\rule{\linewidth}{.5pt}}\par
+\noindent\begin{minipage}{\linewidth}
+\small\textbf{\color{teal}Safety note.}
+The algorithm is impractical at cryptographic input sizes.
+Our assessment of this work found no immediate threat to
+public-key encryption and no obvious path from this result
+to a practical attack.
+
+\medskip
+\noindent\textbf{\color{teal}AI use disclosure.}
+The mathematical construction, manuscript and Lean formalisation were produced through an AI-assisted research process. I directed the process, but I do not claim mathematical understanding of the resulting proof.
+\end{minipage}\par
+\noindent{\color{rulecol}\rule{\linewidth}{.5pt}}
+\input{sections/opening}
+\clearpage
+\input{sections/result}
+\input{sections/guide}
+\clearpage
+\begingroup
+\setlength{\parskip}{.5pt}
+\tableofcontents
+\endgroup
+
+\begingroup\small
+\section*{Three ways to read the proof}
+\reader{The algorithm}
+Start with the example modulo \(35\) in Section~2.
+Follow a sample through Sections~3--4, then see why a trial
+succeeds in Section~5.
+
+\reader{The running time}
+Read the cost table in Section~6 and the restart argument in
+Section~7. Appendices~A and~F explain the coefficient and tape costs.
+
+\reader{The formal statement}
+Appendix~G explains the machine and its cost. Appendix~H credits
+the sources. Appendix~I maps the proof to Lean.
+\par\endgroup
+\clearpage
+\input{sections/roadmap}
+\clearpage
+\input{sections/notation}
+\clearpage
+\linespread{1.115}\selectfont
+\setlength{\parskip}{3pt plus .4pt minus .4pt}
+\setlength{\jot}{5pt}
+\input{sections/strategy}
+\input{sections/relations}
+\input{sections/assembly}
+\clearpage
+\appendix
+\input{sections/schedule}
+\input{sections/arithmetic}
+\input{sections/linear}
+\input{sections/tapes}
+\input{sections/interface}
+\input{sections/sources}
+\clearpage
+\input{sections/lemma-map}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\linespread{1.10}\small\raggedright
+\let\origthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\origthebibliography{#1}\setlength{\itemsep}{4pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{plain}
+\bibliography{CompleteFactorisation20261216}
+\endgroup
+\clearpage
+\input{sections/author-note}
+\end{document}

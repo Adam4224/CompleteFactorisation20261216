@@ -1,0 +1,30 @@
+\section*{Why this coefficient matters}
+Multiplying two large primes is easy. Given their product, how hard
+is it to recover them? For a general integer, we must also keep
+splitting any factors that turn out to be composite.
+
+The analysis of the general number field sieve published 33 years
+ago \cite{blp} gives us a precise target. Its estimate relies partly
+on predictions about how often large numbers break up into small
+prime factors. To prove a bound we have to justify those probabilities
+for the numbers the algorithm actually produces, even after earlier
+choices have restricted which numbers can occur.
+
+KeyBreak \cite{keybreak2,keybreak3} brought a provable bound for
+finding a divisor close to that target. The last gap looks small
+on paper, about \(1.9431\) versus \(1.9230\). But the coefficient
+sits in an exponent. A fixed gap there gives a factor in the time
+estimate that grows without limit as the input grows.
+
+Our way to close the gap begins with a choice about what to reveal.
+We keep a little information about each sample private while the
+rest of the algorithm looks for a useful product. This saves work
+in the search. It also leaves a second way to take a square root
+of the product. If the two answers agree at some prime factors of
+the input and disagree at others, a greatest common divisor separates
+the factors. Section~\ref{sec:strategy} illustrates the idea with
+the number \(35\).
+
+The usual heuristic analysis of GNFS itself remains open. Our
+bound is for a different algorithm under the two hypotheses in
+Section~\ref{sec:result}.

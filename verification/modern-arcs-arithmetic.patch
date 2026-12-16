@@ -1,0 +1,622 @@
+Base-commit: f196d85762115b62c661811adb219aac7a1490ef
+Scope: trim unrelated ERH and arc estimates from the arithmetic factorization import cone.
+
+diff --git a/ArcsBound/Ciclotomici.lean b/ArcsBound/Ciclotomici.lean
+index e7051d1..0ce848f 100644
+--- a/ArcsBound/Ciclotomici.lean
++++ b/ArcsBound/Ciclotomici.lean
+@@ -1,9 +1,11 @@
++module
+ /-
+ Copyright (c) 2026 Antonio Mennillo.
+ SPDX-License-Identifier: AGPL-3.0-or-later
+ -/
+-import ArcsBound.ConteggioIdeali
+-import ArcsBound.GrhTetti
++public import ArcsBound.ConteggioIdeali
++
++@[expose] public section
+ 
+ /-!
+ # The Dedekind zeta function of a cyclotomic field as the product of the primitive `L`-functions
+@@ -48,6 +50,9 @@ open NumberField Ideal
+ 
+ namespace ArcsBound
+ 
++instance conduttore_neZero {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
++    NeZero χ.conductor := ⟨χ.conductor_ne_zero⟩
++
+ /-! ## 1. The local series of an arithmetic function at a prime -/
+ 
+ /-- Definition. The local series at `p` of an arithmetic function `a`, the formal power series
+@@ -681,58 +686,6 @@ theorem dedekindZeta_ciclotomico (q : ℕ) [NeZero q] (K : Type*) [Field K] [Num
+   rw [← LSeries_convoluzionePrimitivi q hs]
+   exact LSeries_congr (fun {n} hn => conteggio_ciclotomico (q := q) K n hn) s
+ 
+-/-- Classical. The `L`-function of a Dirichlet character of modulus `1` is the Riemann zeta
+-function; the modulus is given up to a propositional equality. -/
+-theorem LFunction_di_modulo_uno {c : ℕ} (hc : c = 1) [NeZero c] (ψ : DirichletCharacter ℂ c)
+-    (s : ℂ) : DirichletCharacter.LFunction ψ s = riemannZeta s := by
+-  subst hc
+-  exact congrFun (DirichletCharacter.LFunction_modOne_eq (χ := ψ)) s
+-
+-/-- Classical. In the product `Π_{χ mod q} L(s, χ_prim)` the factor of the principal character is
+-the Riemann zeta function, because its primitive character has modulus `1`. -/
+-theorem prodotto_ciclotomico_eq_zeta_mul (q : ℕ) [NeZero q] (s : ℂ) :
+-    ∏ χ : DirichletCharacter ℂ q, DirichletCharacter.LFunction χ.primitiveCharacter s =
+-      riemannZeta s * ∏ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ q)).erase 1,
+-        DirichletCharacter.LFunction χ.primitiveCharacter s := by
+-  classical
+-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (1 : DirichletCharacter ℂ q)),
+-    LFunction_di_modulo_uno DirichletCharacter.conductor_one]
+-
+-/-- Ours. Implication. Conditional: the premise is not proved here. The premise is `TettiPrimitivi`,
+-the one-sided bound on windows for every primitive character. The conclusion, for the `q`-th
+-cyclotomic field `K`, `q ≠ 0` arbitrary, has three parts. The product `Π_{χ mod q} L(s, χ_prim)`
+-equals the Dedekind zeta function of `K` for `Re s > 1`, with no hypothesis; it is holomorphic off
+-`s = 1`; its zeros with `0 < Re s < 1` have real part `1/2`. The zeros are read on the product,
+-which continues `dedekindZeta K`, the Dirichlet series itself. -/
+-theorem ERH_ciclotomica_dai_tetti (h : TettiPrimitivi) (q : ℕ) [NeZero q] (K : Type*) [Field K]
+-    [NumberField K] [IsCyclotomicExtension {q} ℚ K] :
+-    (∀ s : ℂ, 1 < s.re → dedekindZeta K s =
+-        ∏ χ : DirichletCharacter ℂ q, DirichletCharacter.LFunction χ.primitiveCharacter s)
+-      ∧ (∀ s : ℂ, s ≠ 1 → DifferentiableAt ℂ (fun z =>
+-        ∏ χ : DirichletCharacter ℂ q, DirichletCharacter.LFunction χ.primitiveCharacter z) s)
+-      ∧ (∀ s : ℂ, 0 < s.re → s.re < 1 →
+-        ∏ χ : DirichletCharacter ℂ q, DirichletCharacter.LFunction χ.primitiveCharacter s = 0 →
+-        s.re = 1 / 2) := by
+-  refine ⟨fun s hs => dedekindZeta_ciclotomico q K hs, fun s hs => ?_, fun s h0 h1 hz => ?_⟩
+-  · exact DifferentiableAt.fun_finsetProd fun (χ : DirichletCharacter ℂ q) _ =>
+-      DirichletCharacter.differentiableAt_LFunction χ.primitiveCharacter s (Or.inl hs)
+-  · obtain ⟨χ, -, hχ⟩ := Finset.prod_eq_zero_iff.mp hz
+-    exact (GRH_dai_tetti h).1 χ.conductor χ.primitiveCharacter s hχ h0 h1
+-
+ end SerieL
+ 
+-/-! ## 8. A concrete model -/
+-
+-/-- Classical. Non-vacuity. The hypotheses of `conteggio_ciclotomico` are satisfied by the
+-cyclotomic field `CyclotomicField q ℚ`, for every `q ≠ 0`. The instance
+-`IsCyclotomicExtension {q} ℚ (CyclotomicField q ℚ)` is passed by hand, because instance search does not
+-find it for the `ℚ`-algebra structure that every field of characteristic zero carries. -/
+-theorem conteggio_ciclotomico_modello (q : ℕ) [NeZero q] (n : ℕ) (hn : n ≠ 0) :
+-    (Nat.card {I : Ideal (𝓞 (CyclotomicField q ℚ)) // absNorm I = n} : ℂ) =
+-      convoluzionePrimitivi q n :=
+-  have : NeZero ((q : ℕ) : ℚ) := ⟨by exact_mod_cast NeZero.ne q⟩
+-  have : IsCyclotomicExtension {q} ℚ (CyclotomicField q ℚ) :=
+-    CyclotomicField.isCyclotomicExtension q ℚ
+-  conteggio_ciclotomico (q := q) (CyclotomicField q ℚ) n hn
+-
+ end ArcsBound
+diff --git a/ArcsBound/ConteggioIdeali.lean b/ArcsBound/ConteggioIdeali.lean
+index de58867..254a7c9 100644
+--- a/ArcsBound/ConteggioIdeali.lean
++++ b/ArcsBound/ConteggioIdeali.lean
+@@ -1,8 +1,11 @@
++module
+ /-
+ Copyright (c) 2026 Antonio Mennillo.
+ SPDX-License-Identifier: AGPL-3.0-or-later
+ -/
+-import ArcsBound.ErhDedekind
++public import Mathlib
++
++@[expose] public section
+ 
+ /-!
+ # The count of ideals of given norm in a quadratic field
+@@ -315,495 +318,4 @@ theorem contaIdeali_moltiplicativa [Module.Free ℤ S] [Module.Finite ℤ S] :
+ 
+ end Conta
+ 
+-/-! ## 4. From the splitting of primes to the count -/
+-
+-section Spezzamento
+-
+-/-- [geometric sum of `−1`] · RUNG — · CLOSED · — · further: —
+-Classical. `Σ_{j ≤ k} (−1)^j` equals `1` for even `k` and `0` for odd `k`. -/
+-theorem somma_alterna (k : ℕ) :
+-    ∑ j ∈ Finset.range (k + 1), (-1 : ℂ) ^ j = if 2 ∣ k then 1 else 0 := by
+-  induction k with
+-  | zero => simp
+-  | succ k ih =>
+-    rw [Finset.sum_range_succ, ih]
+-    rcases Nat.even_or_odd k with hk | hk
+-    · have h1 : 2 ∣ k := even_iff_two_dvd.mp hk
+-      have h2 : ¬ 2 ∣ k + 1 := by omega
+-      rw [ite_eq_left h1, ite_eq_right h2, hk.add_one.neg_one_pow]
+-      ring
+-    · have h1 : ¬ 2 ∣ k := by rw [← even_iff_two_dvd, Nat.not_even_iff_odd]; exact hk
+-      have h2 : 2 ∣ k + 1 := by rw [← even_iff_two_dvd]; exact hk.add_one
+-      rw [ite_eq_right h1, ite_eq_left h2, (even_iff_two_dvd.mpr h2).neg_one_pow]
+-      ring
+-
+-/-- [`Σ_{d ∣ p^k} χ(d)` as a geometric sum] · RUNG — · CLOSED · every member · further: —
+-Classical. On the powers of a prime, `(1 * χ)(p ^ k) = Σ_{j ≤ k} χ(p)^j`. -/
+-theorem zetaMul_potenza_di_primo {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {p : ℕ}
+-    (hp : p.Prime) (k : ℕ) :
+-    χ.zetaMul (p ^ k) = ∑ j ∈ Finset.range (k + 1), χ (p : ZMod N) ^ j := by
+-  rw [DirichletCharacter.zetaMul, ArithmeticFunction.coe_zeta_mul_apply,
+-    Nat.sum_divisors_prime_pow hp]
+-  refine Finset.sum_congr rfl fun j _ => ?_
+-  simp [toArithmeticFunction, hp.ne_zero]
+-
+-/-- [splitting law of a quadratic field according to a character] · RUNG 2 · CLASSICAL · every member · further: prove it for the field and the character at hand
+-Named hypothesis. Classical. For every prime `p`, the splitting type of `p` in `𝓞 K` is dictated by
+-`χ(p)`. If `χ(p) = 1` there are exactly two prime ideals containing `p`, distinct and of norm
+-`p`. If `χ(p) = −1` there is one, of norm `p²`. If `χ(p) = 0` there is one, of norm `p`.
+-Below it is proved for `χ₈` and a field of degree 2 with a square root of 2. -/
+-def SpezzamentoQuadratico (K : Type*) [Field K] [NumberField K] {N : ℕ} [NeZero N]
+-    (χ : DirichletCharacter ℂ N) : Prop :=
+-  ∀ p : ℕ, p.Prime →
+-    (χ (p : ZMod N) = 1 ∧ ∃ P₁ P₂ : Ideal (𝓞 K), P₁ ≠ P₂ ∧ P₁.IsPrime ∧ P₂.IsPrime ∧
+-        absNorm P₁ = p ∧ absNorm P₂ = p ∧
+-        ∀ Q : Ideal (𝓞 K), Q.IsPrime → (p : 𝓞 K) ∈ Q → Q = P₁ ∨ Q = P₂)
+-    ∨ (χ (p : ZMod N) = -1 ∧ ∃ P : Ideal (𝓞 K), P.IsPrime ∧ absNorm P = p ^ 2 ∧
+-        ∀ Q : Ideal (𝓞 K), Q.IsPrime → (p : 𝓞 K) ∈ Q → Q = P)
+-    ∨ (χ (p : ZMod N) = 0 ∧ ∃ P : Ideal (𝓞 K), P.IsPrime ∧ absNorm P = p ∧
+-        ∀ Q : Ideal (𝓞 K), Q.IsPrime → (p : 𝓞 K) ∈ Q → Q = P)
+-
+-variable (K : Type*) [Field K] [NumberField K] {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+-
+-/-- [count on prime powers, from the splitting] · RUNG 2 · CLOSED · every member · further: —
+-Classical. Under `SpezzamentoQuadratico K χ`, the number of ideals of norm `p ^ k` is
+-`Σ_{j ≤ k} χ(p)^j`, namely `k + 1` if `p` splits, `1` or `0` according to the parity of `k` if `p`
+-is inert, and `1` if `p` ramifies. -/
+-theorem contaIdeali_potenza_di_primo (h : SpezzamentoQuadratico K χ) {p : ℕ} (hp : p.Prime)
+-    (k : ℕ) : contaIdeali (𝓞 K) (p ^ k) = χ.zetaMul (p ^ k) := by
+-  rw [zetaMul_potenza_di_primo χ hp, contaIdeali_apply _ (pow_ne_zero k hp.ne_zero)]
+-  rcases h p hp with ⟨hχ, P₁, P₂, hne, h1, h2, n1, n2, hall⟩ | ⟨hχ, P, hP, nP, hall⟩ |
+-    ⟨hχ, P, hP, nP, hall⟩
+-  · rw [card_absNorm_potenza_di_primo hp ![P₁, P₂] (fun _ => 1) ?_ ?_ ?_ ?_ k,
+-      card_esponenti_due, hχ]
+-    · simp
+-    · intro i j hij
+-      fin_cases i <;> fin_cases j <;> simp_all
+-    · intro i
+-      fin_cases i <;> simpa
+-    · intro i
+-      fin_cases i <;> simpa
+-    · intro Q hQ hpQ
+-      rcases hall Q hQ hpQ with rfl | rfl
+-      · exact ⟨0, rfl⟩
+-      · exact ⟨1, rfl⟩
+-  · rw [card_absNorm_potenza_di_primo hp (fun _ : Unit => P) (fun _ => 2)
+-        (fun _ _ _ => Subsingleton.elim _ _) (fun _ => hP) (fun _ => nP)
+-        (fun Q hQ hpQ => ⟨(), (hall Q hQ hpQ).symm⟩) k,
+-      card_esponenti_uno two_ne_zero, hχ, somma_alterna]
+-    split_ifs <;> simp
+-  · rw [card_absNorm_potenza_di_primo hp (fun _ : Unit => P) (fun _ => 1)
+-        (fun _ _ _ => Subsingleton.elim _ _) (fun _ => hP) (fun _ => by rw [nP, pow_one])
+-        (fun Q hQ hpQ => ⟨(), (hall Q hQ hpQ).symm⟩) k,
+-      card_esponenti_uno one_ne_zero, hχ, ite_eq_left (one_dvd k)]
+-    simp [Finset.sum_range_succ', zero_pow]
+-
+-/-- [the count of ideals is `1 * χ`] · RUNG 2 · CLOSED · every member · further: —
+-Classical. Under `SpezzamentoQuadratico K χ`, the arithmetic function counting the ideals of `𝓞 K`
+-by norm is the Dirichlet convolution of `1` and `χ`, since the two multiplicative functions agree
+-on the prime powers. -/
+-theorem contaIdeali_eq_zetaMul (h : SpezzamentoQuadratico K χ) :
+-    contaIdeali (𝓞 K) = χ.zetaMul :=
+-  (ArithmeticFunction.IsMultiplicative.eq_iff_eq_on_prime_powers _
+-    (contaIdeali_moltiplicativa (𝓞 K)) _ χ.isMultiplicative_zetaMul).mpr
+-    fun _ k hp => contaIdeali_potenza_di_primo K χ h hp k
+-
+-/-- [from the splitting of primes to the count of ideals] · RUNG 2 · CLOSED · every member · further: —
+-Classical. If the splitting of primes in `𝓞 K` is dictated by the character `χ`
+-(`SpezzamentoQuadratico K χ`), then the number of ideals of norm `n` is `Σ_{d ∣ n} χ(d)`. -/
+-theorem conteggioIdeali_di_spezzamento (h : SpezzamentoQuadratico K χ) : ConteggioIdeali K χ := by
+-  intro n hn
+-  rw [← contaIdeali_apply (𝓞 K) hn, contaIdeali_eq_zetaMul K χ h]
+-  rw [DirichletCharacter.zetaMul, ArithmeticFunction.coe_zeta_mul_apply]
+-  refine Finset.sum_congr rfl fun d hd => ?_
+-  simp [toArithmeticFunction, (Nat.pos_of_mem_divisors hd).ne']
+-
+-end Spezzamento
+-
+-/-! ## 5. The field `ℚ(√2)`, the splitting of primes according to `χ₈` -/
+-
+-section RadiceDiDue
+-
+-/-- [`2` is not a rational square] · RUNG — · CLOSED · — · further: —
+-Classical. No rational has square `2`, by the irrationality of `√2`. -/
+-theorem nessun_razionale_di_quadrato_due (q : ℚ) : q ^ 2 ≠ 2 := by
+-  intro h
+-  have h1 : ((q : ℝ)) ^ 2 = 2 := by exact_mod_cast h
+-  have h2 : √(2 : ℝ) = |(q : ℝ)| := by rw [← Real.sqrt_sq_eq_abs, h1]
+-  exact irrational_sqrt_two ⟨|q|, by push_cast; exact h2.symm⟩
+-
+-variable {K : Type*} [Field K] [NumberField K]
+-
+-/-- [`1` and `θ` are independent over `ℚ`] · RUNG — · CLOSED · — · further: —
+-Classical. If `θ² = 2`, then `1` and `θ` are linearly independent over `ℚ`. -/
+-theorem indipendenti_uno_theta (θ : 𝓞 K) (hθ : θ ^ 2 = 2) :
+-    LinearIndependent ℚ ![(1 : K), (θ : K)] := by
+-  have hθ' : (θ : K) ^ 2 = 2 := by
+-    have := congrArg (algebraMap (𝓞 K) K) hθ
+-    rw [map_pow, map_ofNat] at this
+-    exact this
+-  rw [LinearIndependent.pair_iff]
+-  intro s t h
+-  rw [Algebra.smul_def, Algebra.smul_def, mul_one, eq_ratCast, eq_ratCast] at h
+-  by_cases ht : t = 0
+-  · subst ht
+-    simp only [Rat.cast_zero, zero_mul, add_zero, Rat.cast_eq_zero] at h
+-    exact ⟨h, rfl⟩
+-  · exfalso
+-    have htK : (t : K) ≠ 0 := by exact_mod_cast ht
+-    have h1 : (θ : K) = ((-s / t : ℚ) : K) := by
+-      push_cast
+-      field_simp
+-      linear_combination h
+-    rw [h1] at hθ'
+-    exact nessun_razionale_di_quadrato_due (-s / t) (by exact_mod_cast hθ')
+-
+-/-- [the basis `1, θ` of `K` over `ℚ`] · RUNG — · — · — · further: —
+-Definition. In a field of degree 2 with `θ² = 2`, the basis `(1, θ)` over `ℚ`. -/
+-noncomputable def baseUnoTheta (θ : 𝓞 K) (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) :
+-    Module.Basis (Fin 2) ℚ K :=
+-  basisOfLinearIndependentOfCardEqFinrank (indipendenti_uno_theta θ hθ) (by simp [hK])
+-
+-/-- [trace of `u + vθ`] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2 with `θ² = 2`, the trace over `ℚ` of `u + vθ` is `2u`. -/
+-theorem traccia_uno_theta (θ : 𝓞 K) (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) (u v : ℚ) :
+-    Algebra.trace ℚ K (u • (1 : K) + v • (θ : K)) = 2 * u := by
+-  have hθ' : (θ : K) ^ 2 = 2 := by
+-    have := congrArg (algebraMap (𝓞 K) K) hθ
+-    rw [map_pow, map_ofNat] at this
+-    exact this
+-  have h1 : Algebra.trace ℚ K (1 : K) = 2 := by
+-    have := Algebra.trace_algebraMap (S := K) (1 : ℚ)
+-    rw [map_one, hK] at this
+-    simpa using this
+-  have h2 : Algebra.trace ℚ K (θ : K) = 0 := by
+-    set b := baseUnoTheta θ hθ hK with hb
+-    have hb0 : b 0 = 1 := by simp [hb, baseUnoTheta]
+-    have hb1 : b 1 = (θ : K) := by simp [hb, baseUnoTheta]
+-    have r1 : b.repr (θ : K) = Finsupp.single 1 1 := by rw [← hb1]; exact b.repr_self 1
+-    have r2 : (θ : K) * (θ : K) = (2 : ℚ) • b 0 := by
+-      rw [hb0, ← pow_two, hθ', Algebra.smul_def, mul_one]
+-      simp
+-    rw [Algebra.trace_eq_matrix_trace b, Matrix.trace_fin_two, Algebra.leftMulMatrix_eq_repr_mul,
+-      Algebra.leftMulMatrix_eq_repr_mul, hb0, hb1, mul_one, r1, r2, map_smul, b.repr_self]
+-    simp
+-  rw [map_add, map_smul, map_smul, h1, h2]
+-  simp [mul_comm]
+-
+-/-- [an odd prime does not divide `θ + a`] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2 with `θ² = 2`, for `p` an odd prime and `a` an integer, `θ + a` is
+-not in the ideal `(p)` of `𝓞 K`. If `θ + a = p·x` with `x` an algebraic integer, the trace of `θ·x`
+-is an integer `t` with `p·t = 4`. It is the form in which one needs that `p` does not divide the
+-index of `ℤ[θ]`. -/
+-theorem non_divide_theta_piu_intero (θ : 𝓞 K) (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2)
+-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (a : ℤ) : θ + (a : 𝓞 K) ∉ span {(p : 𝓞 K)} := by
+-  intro hmem
+-  rw [Ideal.mem_span_singleton'] at hmem
+-  obtain ⟨x, hx⟩ := hmem
+-  have hθ' : (θ : K) ^ 2 = 2 := by
+-    have := congrArg (algebraMap (𝓞 K) K) hθ
+-    rw [map_pow, map_ofNat] at this
+-    exact this
+-  have hx' : (x : K) * (p : K) = (θ : K) + (a : K) := by
+-    have := congrArg (algebraMap (𝓞 K) K) hx
+-    rw [map_mul, map_add, map_natCast, map_intCast] at this
+-    exact this
+-  have hcoe : ((θ * x : 𝓞 K) : K) = (θ : K) * (x : K) := map_mul (algebraMap (𝓞 K) K) θ x
+-  have e : (p : ℚ) • ((θ * x : 𝓞 K) : K) = (2 : ℚ) • (1 : K) + (a : ℚ) • (θ : K) := by
+-    rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, hcoe]
+-    simp only [eq_ratCast, Rat.cast_natCast, Rat.cast_ofNat, Rat.cast_intCast, mul_one]
+-    linear_combination (θ : K) * hx' + hθ'
+-  have key : (p : ℚ) * Algebra.trace ℚ K ((θ * x : 𝓞 K) : K) = 2 * 2 := by
+-    rw [← smul_eq_mul, ← map_smul, e, traccia_uno_theta θ hθ hK]
+-  rw [← Algebra.coe_trace_int] at key
+-  have hd : (p : ℤ) ∣ 4 := ⟨Algebra.trace ℤ (𝓞 K) (θ * x), by
+-    have : ((p : ℤ) : ℚ) * ((Algebra.trace ℤ (𝓞 K) (θ * x) : ℤ) : ℚ) = ((4 : ℤ) : ℚ) := by
+-      push_cast; rw [key]; norm_num
+-    exact_mod_cast this.symm⟩
+-  have hd' : p ∣ 2 ^ 2 := by exact_mod_cast hd
+-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd'))
+-
+-/-- [norm of the ideal `(p)`] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2 the ideal `(n)` of `𝓞 K` has norm `n²`. -/
+-theorem absNorm_span_naturale (hK : Module.finrank ℚ K = 2) (n : ℕ) :
+-    absNorm (span {(n : 𝓞 K)}) = n ^ 2 := by
+-  rw [absNorm_span_natCast, RingOfIntegers.rank, hK]
+-
+-/-- [norm of a prime above `p`] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2, a prime ideal of `𝓞 K` containing the prime `p` has norm `p`
+-or `p²`. -/
+-theorem norma_di_primo_sopra (hK : Module.finrank ℚ K = 2) {p : ℕ} (hp : p.Prime)
+-    {Q : Ideal (𝓞 K)} (hQ : Q.IsPrime) (hpQ : (p : 𝓞 K) ∈ Q) :
+-    absNorm Q = p ∨ absNorm Q = p ^ 2 := by
+-  have hd : absNorm Q ∣ p ^ 2 :=
+-    absNorm_span_naturale hK p ▸
+-      absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem Q).mpr hpQ)
+-  obtain ⟨j, hj, hQj⟩ := (Nat.dvd_prime_pow hp).mp hd
+-  have hj0 : j ≠ 0 := by
+-    rintro rfl
+-    rw [pow_zero, absNorm_eq_one_iff] at hQj
+-    exact hQ.ne_top hQj
+-  obtain rfl | rfl : j = 1 ∨ j = 2 := by omega
+-  · left; rw [hQj, pow_one]
+-  · right; exact hQj
+-
+-/-- [`p = 2` ramifies] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2 with `θ² = 2`, the ideal `(θ)` is prime, has norm `2`, and is the
+-only prime ideal of `𝓞 K` containing `2`. -/
+-theorem ramificato_due (θ : 𝓞 K) (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) :
+-    (span {θ}).IsPrime ∧ absNorm (span {θ}) = 2 ∧
+-      ∀ Q : Ideal (𝓞 K), Q.IsPrime → ((2 : ℕ) : 𝓞 K) ∈ Q → Q = span {θ} := by
+-  have hn : absNorm (span {θ}) = 2 := by
+-    have h : absNorm (span {θ}) ^ 2 = 2 ^ 2 := by
+-      rw [← map_pow, Ideal.span_singleton_pow, hθ]
+-      exact_mod_cast absNorm_span_naturale hK 2
+-    exact Nat.pow_left_injective two_ne_zero h
+-  have hprime : (span {θ}).IsPrime :=
+-    isPrime_of_irreducible_absNorm (by rw [hn]; exact Nat.prime_two)
+-  refine ⟨hprime, hn, fun Q hQ h2 => ?_⟩
+-  have hθQ : θ ∈ Q := hQ.mem_of_pow_mem 2 (by rw [hθ]; exact_mod_cast h2)
+-  have hmax : (span {θ}).IsMaximal :=
+-    hprime.isMaximal (by intro h0; rw [h0, absNorm_bot] at hn; omega)
+-  exact (hmax.eq_of_le hQ.ne_top ((Ideal.span_singleton_le_iff_mem Q).mpr hθQ)).symm
+-
+-/-- [a prime of norm `p` gives a root of 2 modulo `p`] · RUNG — · CLOSED · — · further: —
+-Classical. If `θ² = 2` and `Q` is an ideal of `𝓞 K` whose norm is a prime `p`, then `𝓞 K ⧸ Q` is the
+-field with `p` elements and the image of `θ` is a square root of `2` in `ZMod p`. -/
+-theorem quadrato_di_norma_p (θ : 𝓞 K) (hθ : θ ^ 2 = 2) {p : ℕ} (hp : p.Prime)
+-    {Q : Ideal (𝓞 K)} (hQn : absNorm Q = p) : IsSquare (2 : ZMod p) := by
+-  have hfin : Finite (𝓞 K ⧸ Q) := by
+-    rw [← absNorm_ne_zero_iff, hQn]
+-    exact hp.ne_zero
+-  let _ := Fintype.ofFinite (𝓞 K ⧸ Q)
+-  have hcard : Fintype.card (𝓞 K ⧸ Q) = p := by
+-    rw [← Nat.card_eq_fintype_card, ← absNorm_eq_natCard, hQn]
+-  let e := ZMod.ringEquivOfPrime (𝓞 K ⧸ Q) hp hcard
+-  refine ⟨e.symm (Ideal.Quotient.mk Q θ), ?_⟩
+-  rw [← map_mul, ← map_mul, ← pow_two, hθ, map_ofNat, map_ofNat]
+-
+-/-- [inert case] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2 with `θ² = 2`, if `2` is not a square modulo the prime `p`, then
+-`(p)` is prime in `𝓞 K`, has norm `p²`, and is the only prime ideal containing `p`. -/
+-theorem inerte (θ : 𝓞 K) (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) {p : ℕ} (hp : p.Prime)
+-    (hns : ¬ IsSquare (2 : ZMod p)) :
+-    (span {(p : 𝓞 K)}).IsPrime ∧ absNorm (span {(p : 𝓞 K)}) = p ^ 2 ∧
+-      ∀ Q : Ideal (𝓞 K), Q.IsPrime → (p : 𝓞 K) ∈ Q → Q = span {(p : 𝓞 K)} := by
+-  have key : ∀ Q : Ideal (𝓞 K), Q.IsPrime → (p : 𝓞 K) ∈ Q → Q = span {(p : 𝓞 K)} := by
+-    intro Q hQ hpQ
+-    rcases norma_di_primo_sopra hK hp hQ hpQ with h1 | h2
+-    · exact absurd (quadrato_di_norma_p θ hθ hp h1) hns
+-    · have hle : span {(p : 𝓞 K)} ≤ Q := (Ideal.span_singleton_le_iff_mem Q).mpr hpQ
+-      obtain ⟨J, hJ⟩ := Ideal.dvd_iff_le.mpr hle
+-      have hJ1 : absNorm J = 1 := by
+-        have := congrArg absNorm hJ
+-        rw [map_mul, absNorm_span_naturale hK, h2] at this
+-        exact Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2) (by rw [mul_one]; exact this.symm)
+-      rw [absNorm_eq_one_iff] at hJ1
+-      rw [hJ, hJ1, Ideal.mul_top]
+-  have hne : span {(p : 𝓞 K)} ≠ ⊤ := by
+-    intro h
+-    have := absNorm_span_naturale (K := K) hK p
+-    rw [h, absNorm_top] at this
+-    have := hp.one_lt
+-    nlinarith
+-  obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal _ hne
+-  have hMp := key M hM.isPrime ((Ideal.span_singleton_le_iff_mem M).mp hle)
+-  exact ⟨hMp ▸ hM.isPrime, absNorm_span_naturale hK p, key⟩
+-
+-/-- [split case] · RUNG — · CLOSED · — · further: —
+-Classical. In a field of degree 2 with `θ² = 2`, if `p` is an odd prime and `2 = a²` modulo `p`,
+-then `(p, θ − a)` and `(p, θ + a)` are two distinct prime ideals of norm `p`, and they are the only
+-prime ideals of `𝓞 K` containing `p`. -/
+-theorem spezzato (θ : 𝓞 K) (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) {p : ℕ} (hp : p.Prime)
+-    (hp2 : p ≠ 2) (hs : IsSquare (2 : ZMod p)) :
+-    ∃ P₁ P₂ : Ideal (𝓞 K), P₁ ≠ P₂ ∧ P₁.IsPrime ∧ P₂.IsPrime ∧ absNorm P₁ = p ∧ absNorm P₂ = p ∧
+-      ∀ Q : Ideal (𝓞 K), Q.IsPrime → (p : 𝓞 K) ∈ Q → Q = P₁ ∨ Q = P₂ := by
+-  have : NeZero p := ⟨hp.ne_zero⟩
+-  obtain ⟨c, hc⟩ := hs
+-  obtain ⟨a, rfl⟩ := ZMod.intCast_surjective c
+-  have hdvd : (p : ℤ) ∣ a * a - 2 := by
+-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+-    push_cast
+-    rw [← hc]
+-    ring
+-  obtain ⟨t, ht⟩ := hdvd
+-  have htS : (a : 𝓞 K) * a - 2 = p * t := by exact_mod_cast congrArg (Int.cast : ℤ → 𝓞 K) ht
+-  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+-  have hnd2 : ¬ (p : ℤ) ∣ 2 := by
+-    intro h
+-    have h' : p ∣ 2 := by exact_mod_cast h
+-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h')
+-  have hnd : ¬ (p : ℤ) ∣ 2 * a := by
+-    intro h
+-    rcases hpZ.dvd_or_dvd h with h | h
+-    · exact hnd2 h
+-    · exact hnd2 (by
+-        have h3 : (p : ℤ) ∣ a * a - (a * a - 2) := dvd_sub (h.mul_left a) ⟨t, ht⟩
+-        simpa using h3)
+-  obtain ⟨u, v, huv⟩ := (Prime.coprime_iff_not_dvd hpZ).mpr hnd
+-  set P₁ : Ideal (𝓞 K) := span {(p : 𝓞 K), θ - a} with hP₁
+-  set P₂ : Ideal (𝓞 K) := span {(p : 𝓞 K), θ + a} with hP₂
+-  have hp1 : (p : 𝓞 K) ∈ P₁ := Ideal.subset_span (by simp)
+-  have hp2' : (p : 𝓞 K) ∈ P₂ := Ideal.subset_span (by simp)
+-  have ha1 : θ - a ∈ P₁ := Ideal.subset_span (by simp)
+-  have ha2 : θ + a ∈ P₂ := Ideal.subset_span (by simp)
+-  have hsup : P₁ ⊔ P₂ = ⊤ := by
+-    rw [Ideal.eq_top_iff_one]
+-    have h2a : (2 * a : 𝓞 K) ∈ P₁ ⊔ P₂ := by
+-      have : (2 * a : 𝓞 K) = (θ + a) - (θ - a) := by ring
+-      rw [this]
+-      exact sub_mem (Ideal.mem_sup_right ha2) (Ideal.mem_sup_left ha1)
+-    have h1 : (1 : 𝓞 K) = u * p + v * (2 * a) := by
+-      exact_mod_cast (congrArg (Int.cast : ℤ → 𝓞 K) huv).symm
+-    rw [h1]
+-    exact add_mem (Ideal.mul_mem_left _ _ (Ideal.mem_sup_left hp1)) (Ideal.mul_mem_left _ _ h2a)
+-  have hmul : P₁ * P₂ = span {(p : 𝓞 K)} := by
+-    apply le_antisymm
+-    · rw [hP₁, hP₂, Ideal.span_pair_mul_span_pair, Ideal.span_le]
+-      intro x hx
+-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+-      rw [SetLike.mem_coe, Ideal.mem_span_singleton']
+-      rcases hx with rfl | rfl | rfl | rfl
+-      · exact ⟨p, rfl⟩
+-      · exact ⟨θ + a, by ring⟩
+-      · exact ⟨θ - a, rfl⟩
+-      · exact ⟨-(t : 𝓞 K), by linear_combination htS - hθ⟩
+-    · rw [Ideal.mul_eq_inf_of_isCoprime (Ideal.isCoprime_iff_sup_eq.mpr hsup)]
+-      exact le_inf ((Ideal.span_singleton_le_iff_mem _).mpr hp1)
+-        ((Ideal.span_singleton_le_iff_mem _).mpr hp2')
+-  have hnn : absNorm P₁ * absNorm P₂ = p ^ 2 := by
+-    rw [← map_mul, hmul, absNorm_span_naturale hK]
+-  have h1 : absNorm P₁ ≠ 1 := by
+-    rw [Ne, absNorm_eq_one_iff]
+-    intro htop
+-    have h : P₂ = span {(p : 𝓞 K)} := by rw [← hmul, htop, Ideal.top_mul]
+-    exact non_divide_theta_piu_intero θ hθ hK hp hp2 a (h ▸ ha2)
+-  have h2 : absNorm P₂ ≠ 1 := by
+-    rw [Ne, absNorm_eq_one_iff]
+-    intro htop
+-    have h : P₁ = span {(p : 𝓞 K)} := by rw [← hmul, htop, Ideal.mul_top]
+-    refine non_divide_theta_piu_intero θ hθ hK hp hp2 (-a) ?_
+-    have h3 : θ + ((-a : ℤ) : 𝓞 K) = θ - a := by push_cast; ring
+-    rw [h3]
+-    exact h ▸ ha1
+-  obtain ⟨n1, n2⟩ := (Nat.Prime.mul_eq_prime_sq_iff hp h1 h2).mp hnn
+-  have hP1 : P₁.IsPrime := isPrime_of_irreducible_absNorm (by rw [n1]; exact hp)
+-  have hP2 : P₂.IsPrime := isPrime_of_irreducible_absNorm (by rw [n2]; exact hp)
+-  have hb1 : P₁ ≠ ⊥ := by intro h0; rw [h0, absNorm_bot] at n1; exact hp.ne_zero n1.symm
+-  have hb2 : P₂ ≠ ⊥ := by intro h0; rw [h0, absNorm_bot] at n2; exact hp.ne_zero n2.symm
+-  refine ⟨P₁, P₂, ?_, hP1, hP2, n1, n2, ?_⟩
+-  · intro heq
+-    rw [← heq, sup_idem] at hsup
+-    exact hP1.ne_top hsup
+-  · intro Q hQ hpQ
+-    have hle : P₁ * P₂ ≤ Q := hmul ▸ (Ideal.span_singleton_le_iff_mem Q).mpr hpQ
+-    rcases hQ.mul_le.mp hle with h | h
+-    · left; exact ((hP1.isMaximal hb1).eq_of_le hQ.ne_top h).symm
+-    · right; exact ((hP2.isMaximal hb2).eq_of_le hQ.ne_top h).symm
+-
+-/-- [`χ₈` on a natural number] · RUNG — · CLOSED · one character · further: —
+-Ours. `chi8` at the class of `n` is the integer value of `ZMod.χ₈`, seen in `ℂ`. -/
+-theorem chi8_naturale (n : ℕ) : chi8 (n : ZMod 8) = ((ZMod.χ₈ (n : ZMod 8) : ℤ) : ℂ) := by
+-  simp [chi8, MulChar.ringHomComp_apply]
+-
+-/-- [the splitting of primes in `ℚ(√2)` according to `χ₈`] · RUNG 2 · CLOSED · one character · further: —
+-Classical. In a number field of degree 2 with an integer `θ` of square `2`, the splitting of
+-primes is dictated by `χ₈`. A prime `p ≡ ±1 (mod 8)` splits, `p ≡ ±3 (mod 8)` is inert, and
+-`p = 2` ramifies. -/
+-theorem spezzamentoQuadratico_sqrt2 (K : Type*) [Field K] [NumberField K] (θ : 𝓞 K)
+-    (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) : SpezzamentoQuadratico K chi8 := by
+-  intro p hp
+-  have : Fact p.Prime := ⟨hp⟩
+-  by_cases hp2 : p = 2
+-  · subst hp2
+-    right; right
+-    obtain ⟨h1, h2, h3⟩ := ramificato_due θ hθ hK
+-    refine ⟨?_, span {θ}, h1, h2, h3⟩
+-    rw [chi8_naturale, ZMod.χ₈_nat_eq_if_mod_eight]
+-    simp
+-  · have hodd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
+-    by_cases hs : IsSquare (2 : ZMod p)
+-    · left
+-      refine ⟨?_, spezzato θ hθ hK hp hp2 hs⟩
+-      have h8 := (ZMod.exists_sq_eq_two_iff hp2).mp hs
+-      rw [chi8_naturale, ZMod.χ₈_nat_eq_if_mod_eight]
+-      simp [hodd, h8]
+-    · right; left
+-      have h8 : ¬ (p % 8 = 1 ∨ p % 8 = 7) := fun h => hs ((ZMod.exists_sq_eq_two_iff hp2).mpr h)
+-      refine ⟨?_, span {(p : 𝓞 K)}, inerte θ hθ hK hp hs⟩
+-      rw [chi8_naturale, ZMod.χ₈_nat_eq_if_mod_eight]
+-      simp [hodd, h8]
+-
+-/-- [count of ideals of `ℚ(√2)`] · RUNG 2 · CLOSED · one character · further: —
+-Classical. In a number field of degree 2 with an integer `θ` of square `2`, the number of integral
+-ideals of norm `n` is `Σ_{d ∣ n} χ₈(d)`. -/
+-theorem conteggioIdeali_sqrt2 (K : Type*) [Field K] [NumberField K] (θ : 𝓞 K)
+-    (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) : ConteggioIdeali K chi8 :=
+-  conteggioIdeali_di_spezzamento K chi8 (spezzamentoQuadratico_sqrt2 K θ hθ hK)
+-
+-end RadiceDiDue
+-
+-/-! ## 6. The concrete model and the final implication -/
+-
+-section Modello
+-
+-open Polynomial
+-
+-/-- [`X² − 2` is irreducible over `ℚ`] · RUNG — · CLOSED · — · further: —
+-Classical. A polynomial of degree 2 without rational roots is irreducible. -/
+-theorem irriducibile_X2_meno_2 : Irreducible (X ^ 2 - C 2 : ℚ[X]) := by
+-  have hdeg : (X ^ 2 - C 2 : ℚ[X]).natDegree = 2 := by compute_degree!
+-  refine irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp) fun x hx => ?_
+-  rw [IsRoot.def, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hx
+-  exact nessun_razionale_di_quadrato_due x hx
+-
+-/-- [the model `ℚ[X]/(X² − 2)` satisfies the count] · RUNG 2 · CLOSED · one character · further: —
+-Classical. The hypotheses of `conteggioIdeali_sqrt2` are satisfied by the field `ℚ[X]/(X² − 2)`, with
+-`θ` the class of `X`, so for this field the number of integral ideals of norm `n` is
+-`Σ_{d ∣ n} χ₈(d)`. -/
+-theorem conteggioIdeali_modello :
+-    haveI : Fact (Irreducible (X ^ 2 - C 2 : ℚ[X])) := ⟨irriducibile_X2_meno_2⟩
+-    ConteggioIdeali (AdjoinRoot (X ^ 2 - C 2 : ℚ[X])) chi8 := by
+-  have : Fact (Irreducible (X ^ 2 - C 2 : ℚ[X])) := ⟨irriducibile_X2_meno_2⟩
+-  have hroot : (AdjoinRoot.root (X ^ 2 - C 2 : ℚ[X])) ^ 2 = 2 := by
+-    have h := AdjoinRoot.eval₂_root (X ^ 2 - C 2 : ℚ[X])
+-    rw [eval₂_sub, eval₂_pow, eval₂_X, eval₂_C, sub_eq_zero] at h
+-    rw [h]
+-    exact map_ofNat _ 2
+-  have hint : IsIntegral ℤ (AdjoinRoot.root (X ^ 2 - C 2 : ℚ[X])) := by
+-    refine IsIntegral.of_pow (n := 2) (by norm_num) ?_
+-    rw [hroot]
+-    have h := isIntegral_algebraMap (R := ℤ) (A := AdjoinRoot (X ^ 2 - C 2 : ℚ[X])) (x := 2)
+-    have e2 : algebraMap ℤ (AdjoinRoot (X ^ 2 - C 2 : ℚ[X])) 2 = 2 := map_ofNat _ 2
+-    rw [e2] at h
+-    exact h
+-  have hK : Module.finrank ℚ (AdjoinRoot (X ^ 2 - C 2 : ℚ[X])) = 2 := by
+-    have h := finrank_quotient_span_eq_natDegree (f := (X ^ 2 - C 2 : ℚ[X]))
+-    have hdeg : (X ^ 2 - C 2 : ℚ[X]).natDegree = 2 := by compute_degree!
+-    rw [hdeg] at h
+-    exact h
+-  exact conteggioIdeali_sqrt2 _ ⟨_, hint⟩ (RingOfIntegers.ext hroot) hK
+-
+-end Modello
+-
+-/-- [from the window bound on the arcs to ERH for `ℚ(√2)`] · RUNG 2 · CLOSED · one character · further: prove the bound on the arcs
+-Ours. Implication with a single premise, the one-sided window bound on the combination of the
+-arcs, `TettoFinestreArchi b d`, with `b` odd and `d·χ₈(b) > 0`. For a number field of degree 2
+-with an integer `θ` of square `2`, the count of ideals is proved in this file
+-(`conteggioIdeali_sqrt2`). The conclusion is that the product `ζ·L(χ₈)` coincides with the
+-Dedekind zeta function of `K` for `Re s > 1`, is holomorphic away from `s = 1`, and has its zeros
+-in the critical strip on `Re s = 1/2`. The zeros are read on the product, since `dedekindZeta K`
+-is the Dirichlet series itself.
+-Conditional: the premise is not proved here. -/
+-theorem ERH_Qsqrt2_da_tetto_archi (K : Type*) [Field K] [NumberField K] (θ : 𝓞 K)
+-    (hθ : θ ^ 2 = 2) (hK : Module.finrank ℚ K = 2) {b : ℕ} (hb : Odd b) {d : ℝ}
+-    (hd : 0 < d * pesoChi8 b) (hT : TettoFinestreArchi b d) :
+-    (∀ s : ℂ, 1 < s.re →
+-        dedekindZeta K s = riemannZeta s * DirichletCharacter.LFunction chi8 s)
+-      ∧ (∀ s : ℂ, s ≠ 1 →
+-        DifferentiableAt ℂ (fun z => riemannZeta z * DirichletCharacter.LFunction chi8 z) s)
+-      ∧ (∀ s : ℂ, 0 < s.re → s.re < 1 →
+-        riemannZeta s * DirichletCharacter.LFunction chi8 s = 0 → s.re = 1 / 2) :=
+-  ERH_da_tetto_archi K hb hd hT (conteggioIdeali_sqrt2 K θ hθ hK)
+-
+ end ArcsBound
+diff --git a/ArcsBound/Sottocampi.lean b/ArcsBound/Sottocampi.lean
+index bb88dd5..0d50b6a 100644
+--- a/ArcsBound/Sottocampi.lean
++++ b/ArcsBound/Sottocampi.lean
+@@ -1,9 +1,12 @@
++module
+ /-
+ Copyright (c) 2026 Antonio Mennillo.
+ SPDX-License-Identifier: AGPL-3.0-or-later
+ -/
+-import ArcsBound.Ciclotomici
+-import Mathlib.NumberTheory.NumberField.Cyclotomic.Galois
++public import ArcsBound.Ciclotomici
++public import Mathlib.NumberTheory.NumberField.Cyclotomic.Galois
++
++@[expose] public section
+ 
+ /-!
+ # Subfields of cyclotomic fields, the Dedekind zeta function as a product of `L`-functions

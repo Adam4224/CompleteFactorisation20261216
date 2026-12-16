@@ -1,0 +1,46 @@
+\section{The result}\label{sec:result}
+Use natural logarithms, and write
+\[
+ H(N)=(\log N)^{1/3}(\log\log N)^{2/3},\qquad C=(64/9)^{1/3}.
+\]
+We use \(L_N[1/3,c]\) for \(\exp((c+o(1))H(N))\) as \(N\to\infty\). Assume RH for
+the Riemann zeta function. Assume also that every zero in \(0<\Re s<1\)
+of the \(L\)-function of a primitive nonprincipal Dirichlet character
+has \(\Re s=1/2\). We refer to these two assumptions together as
+\emph{the analytic hypotheses}.
+
+\begin{theorem}\label{thm:main}
+Under the analytic hypotheses, one fixed probabilistic multitape Turing
+machine with finite control, a finite alphabet and finitely many tapes
+has the following properties for each integer \(N\ge2\). Started on
+the binary expansion of \(N\), low bit first, with the other tapes
+blank, it halts almost surely under independent fair bits. On every
+halt it restores the input, clears its work tapes and outputs a
+decodable list of primes with product \(N\).
+
+Let \(T_N\) count physical transitions up to the first halt, and set
+\(T_N=\infty\) on nontermination. This time is measurable, has
+finite extended expectation and is integrable after modification
+on the null set of infinite runs. For each fixed input
+\(1\le\E T_N<\infty\), and
+\[
+ \limsup_{N\to\infty}\frac{\log\max\{1,\E T_N\}}{H(N)}
+ \ \le\ C.
+\]
+Equivalently, for each \(\eta>0\) the same machine satisfies
+\(\E T_N\le\exp((C+\eta)H(N))\) for all sufficiently large \(N\).
+In particular the displayed bound holds along the composite integers.
+\end{theorem}
+
+Preprocessing, tape travel,
+verification, restarts, recursive splitting and writing the output are
+included. There is no distribution on the integers and no claim of a
+matching lower bound. Appendix~\ref{sec:interface} gives the encoding and
+the correspondence with \code{OneNorm.completeFactorisation}.
+
+\reader{What the coefficient measures}
+If a subroutine takes \(\exp((a+o(1))H(N))\) steps and is called
+\(\exp((b+o(1))H(N))\) times, its contribution has coefficient
+at most \(a+b\). A polynomial in the input bit length contributes
+zero. The proof will balance the cost of collecting rows against
+that of finding a dependency among them.

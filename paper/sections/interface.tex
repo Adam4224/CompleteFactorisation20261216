@@ -1,0 +1,79 @@
+\section{The theorem checked by Lean}\label{sec:interface}
+
+The release uses Lean 4.36.0 and the pinned Mathlib sources
+\cite{lean4,mathlib}. The statement to compare is
+\code{OneNorm.completeFactorisation} in \code{Challenge.lean}.
+It quantifies over a machine, its initial control and its elapsed
+time before introducing either analytic hypothesis. Its two clauses
+for time prescribe the first halt count on terminating runs and
+infinity on all other runs. The witness in \code{Solution.lean}
+comes from \code{verification/PaperTheorem.lean}.
+
+The theorem \code{PaperTheorem.complete} in that file refers to
+a closed controller. It asserts finiteness of its tape index,
+alphabet with blank, and control state type. No integer input,
+analytic hypothesis, precision or time bound occurs as a parameter
+of that controller.
+
+\paragraph{Analytic interface.}
+The internal theorem \code{BitTapeSharpVerified.complete} uses
+RH together with critical-strip zero location for all Dirichlet
+characters and nonvanishing for \(\Re s>1/2\), with the principal
+pole excluded. These are the all-character formulations in
+\cite{grh,rubinstein}. To pass from the primitive formulation of
+Section~\ref{sec:result}, write an imprimitive \(L\)-function
+as its inducing primitive function times the omitted Euler factors.
+For \(\Re s>0\),
+\(\lvert\chi^*(p)p^{-s}\rvert\le p^{-\Re s}<1\), so the factors
+cannot introduce a zero there.
+
+For a principal character the
+same argument reduces to \(\zeta(s)\). In the open strip this
+proves the required zero location. For \(\Re s\ge1\) use the
+unconditional nonvanishing theorem, with the same exception at
+the pole.
+
+Conversely restriction to primitive nonprincipal
+characters is immediate. The equivalence under RH is checked by
+\code{PaperTheorem.dirichletAssumptions\_iff}. The two hypotheses
+are explicit arguments. No proof of either is assumed as a new
+Lean axiom.
+
+\paragraph{Input and observations.}
+Each two-way tape scans one cell. A transition may write, move one
+cell in either direction or stay on each tape. The control can
+request one fresh fair bit. The cursor encodes how many bits have
+been consumed and is invisible to the transition table.
+
+At time
+zero the input starts at its low bit and occupies exactly
+\(\ell(N)\) cells. All other tapes are blank.
+
+Each output prime
+uses the same digit order, with a one before each digit and a
+zero in tag position at the end. Thus the factors \(2,2,3\)
+give three successive records \(10110,\ 10110,\ 11110\).
+Their order is immaterial to the product. Every halt restores
+the input and leaves all private tapes empty.
+
+\paragraph{Time and expectation.}
+For \(w\in\{0,1\}^{\N}\) use the product of uniform two-point
+measures. Whether the first halt occurs by step \(j\) depends
+only on the first \(j\) bits. The time is measurable, and the
+theorem identifies its value with the first halting index on
+every terminating run and with infinity on every other run.
+It bounds the nonnegative extended integral before taking the
+real integral. Thus converting infinity to a real value on the
+exceptional null set cannot conceal an infinite mean.
+
+The statement \code{PaperTheorem.eventualBound} gives the estimate
+for every positive slack independently of the limsup notation.
+The ratios are eventually nonnegative and bounded above.
+The composite filter is nontrivial since it contains arbitrarily
+large even composites. Its bound is \code{PaperTheorem.compositeBound}.
+
+The proof establishes an existence and complexity statement.
+Finite-control tables can be specified mathematically without
+extracting an executable table. In particular the upper bound
+gives neither a practical crossover point nor an estimate at a
+specified finite input size.

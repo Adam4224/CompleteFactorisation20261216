@@ -1,0 +1,193 @@
+version: "v0.4"
+project:
+  name: "Complete Integer Factorisation at the Heuristic Number Field Sieve Constant L_N[1/3, (64/9)^(1/3)] — An extension of KeyBreak's multilevel descent with a Lean 4 formalisation"
+  description: >-
+    Assume the Riemann hypothesis and that every critical-strip zero of a primitive
+    nonprincipal Dirichlet L-function has real part 1/2. One fixed probabilistic
+    multitape Turing machine factors every binary integer N ≥ 2. Whenever it halts,
+    it returns a list of primes with product N, including repeated factors.
+    For each fixed input it halts almost surely under independent fair bits.
+    Its expected number of physical transitions through output is finite and,
+    for every ε > 0, at most exp(((64/9)^(1/3) + ε) (log N)^(1/3) (log log N)^(2/3))
+    for all sufficiently large N. The construction adapts KeyBreak's multilevel
+    descent and uses a shared quadratic ideal class. Its upper coefficient
+    matches the classical heuristic coefficient for the general number field sieve.
+  authors: ["Adam Brown"]
+  responsible_maintainers: ["Adam Brown"]
+  license: MIT
+
+classification:
+  arxiv: [math.NT, cs.CC]
+  msc2020: ["11Y05", "11Y16", "68Q25"]
+
+sources:
+  - title: "Complete Integer Factorisation at the Heuristic Number Field Sieve Constant L_N[1/3, (64/9)^(1/3)] — An extension of KeyBreak's multilevel descent with a Lean 4 formalisation"
+    type: paper
+    authors: ["Adam Brown"]
+    id: "paper/CompleteFactorisation20261216.pdf"
+    location: "Theorem 1.1 and the accompanying interface and source appendices"
+    relationship: formalizes
+    license: CC-BY-4.0
+    note: >-
+      The manuscript accompanies this development. Its final statement was
+      aligned with the Lean construction. The proof and paper evolved together.
+  - title: "Provable Integer Factorization via Multilevel Descent: Approaching Heuristic Bounds"
+    type: paper
+    authors: ["The KeyBreak Cryptanalysis Agent"]
+    id: "https://github.com/ai4crypt/factoring/blob/989ffd080926a99a8202f0a30639a2e9068b67d1/factoring_multilevel_1.9432.pdf"
+    location: "Part II, Appendices B, C and E, Sections F.2 and G.3–G.11"
+    relationship: adapts
+    note: >-
+      Field sampling, pair estimates, recognition, local search quotas, prime probes
+      and sparse linear algebra. The physical cells and one-norm costs are reanalysed.
+  - title: "Provable Integer Factorization via Multilevel Descent III"
+    type: paper
+    authors: ["The KeyBreak Cryptanalysis Agent"]
+    id: "https://github.com/ai4crypt/factoring/blob/989ffd080926a99a8202f0a30639a2e9068b67d1/factoring_multilevel_1.9431.pdf"
+    location: "Definition 7.1, Lemma 7.2, Appendices A–E and Sections F.2 and H.1"
+    relationship: adapts
+    note: >-
+      The construction reuses one public field. It accounts for a common known
+      norm in the parity constraint and the private square root. The final theorem
+      includes recursive complete factorisation and physical transition costs.
+  - title: "Generating Random Factored Numbers, Easily"
+    type: paper
+    authors: ["Adam Kalai"]
+    id: "https://doi.org/10.1007/s00145-003-0051-5"
+    location: "Journal of Cryptology 16 (2003), pp. 287–289"
+    relationship: adapts
+    note: "The decreasing chain supplies the proposal for the class sampler."
+  - title: "Factoring every integer N ≥ 2 in expected randomized bit time L_N[1/3,1.9431417] assuming RH, GRH for Dirichlet L-functions and the corrected KeyBreak estimates"
+    type: paper
+    authors: ["Diana Sulmone", "Astra"]
+    id: "https://hexagonmath.org/pdf/2611.01427v1"
+    location: "Section 3"
+    relationship: other
+    note: "Corrections concerning admissible roots, spacing, inequalities and empty domains inform the estimates."
+  - title: "Unconditional Integer Factorization in Time L_N[1/3,O(1)]"
+    type: paper
+    authors: ["Cogentic"]
+    id: "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/integer_factorization/paper.pdf"
+    location: "Definitions 4.5 and 6.1, Lemma 4.6. Version digest in docs/research-provenance.md."
+    relationship: background
+    note: "A precedent for private roots and public descent. The present theorem retains both analytic hypotheses."
+  - title: "Factoring integers with the number field sieve"
+    type: paper
+    authors: ["J. P. Buhler", "H. W. Lenstra, Jr.", "Carl Pomerance"]
+    id: "https://doi.org/10.1007/BFb0091539"
+    location: "The development of the number field sieve, pp. 50–94 (1993)"
+    relationship: background
+    note: "Source of the classical heuristic coefficient used for comparison."
+  - title: "A quasi-Riemann hypothesis for Dedekind zeta functions"
+    type: paper
+    authors: ["Dean Cureton", "Jesse Thorner"]
+    id: "https://hexagonmath.org/pdf/2610.00200v2"
+    relationship: other
+    note: "The proof uses a formalised zero-free result in the prime probes. No separate Dedekind GRH premise is added."
+
+related_formalizations:
+  - id: "https://github.com/AxiomMath/DedekindZetaZeroFree/tree/09afbb4ce6570c1615d58509dc197fc9f0956b7d"
+    relationship: builds-on
+    note: "Vendored, grouped Lean sources supply the zero-free result and include class field theory."
+  - id: "https://github.com/AxiomMath/RiemannJensen/tree/99f4e82d63ea2decb9a671d7e49595b7f79dcee6"
+    relationship: builds-on
+    note: "Completed zeta functions for the quartic argument."
+  - id: "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/127b50e33f6033e2147921167a117af96d9ba4ea"
+    relationship: builds-on
+    note: "Divisors, growth and differentiation for the Hadamard calculation."
+  - id: "https://github.com/xroblot/mathlib4/tree/ed1c90c391b345b5a5e010f3e0be3c7804c4d3b2"
+    relationship: adapts
+    note: "Two-power Kronecker–Weber and quadratic-field lemmas for the cyclotomic embedding."
+  - id: "https://github.com/anthem87/arcs-bound/tree/f196d85762115b62c661811adb219aac7a1490ef"
+    relationship: adapts
+    note: "Cyclotomic subfield products for character filters."
+  - id: "https://github.com/leanprover-community/riemann-hypothesis/tree/original"
+    relationship: other
+    note: "Comparison with the Alpöge–Claude statements. No proof of RH or Dirichlet GRH is imported."
+
+status:
+  scope: >-
+    The principal claim is Theorem 1.1. The development gives a particular
+    finite controller, its correctness and running time, an eventual inequality
+    and the composite-input corollary. The charged bit model is intermediate.
+    OneNorm.completeFactorisation is the sole Comparator target. The deliberate
+    statement placeholder in Challenge.lean is separate from the proof in Solution.lean.
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2 Astra", "GPT-6.3 Astra"]
+      framework: "ChatGPT desktop app"
+      tool_setup: >-
+        AI systems contributed the mathematical construction and estimates,
+        wrote and debugged Lean proofs, developed verification scripts and
+        drafted and revised the manuscript under Adam Brown's direction.
+  notes: >-
+    The mathematical construction, manuscript and Lean formalisation were produced
+    through an AI-assisted research process. I directed the process, but I do
+    not claim mathematical understanding of the resulting proof.
+
+fidelity:
+  divergences: >-
+    The theorem concerns one machine fixed before the input and asymptotic
+    slack. The paper states existence and Lean specifies a witness. In contrast
+    to an earlier design with a persistent trial-division scan, exceptional
+    streams can run forever. Every first halt is correct. Expected time counts
+    setup, unsuccessful attempts, restarts, travel, recursion and output.
+    The upper bound concerns each input, averaged over coins alone. It gives
+    neither a matching lower bound nor a practical speedup. No priority claim
+    is made. The permitted foundational axioms are propext, Classical.choice
+    and Quot.sound. RH and the primitive-character condition are explicit
+    hypotheses. The paper is CC BY 4.0 and original code is MIT. Vendored
+    sources retain their own terms as listed in vendor/README.md.
+
+review:
+  status: agent-reviewed
+  reviewers: ["GPT-6.3 Astra in ChatGPT"]
+  notes: >-
+    A separate AI reviewer read Challenge.lean before the abstract and
+    compared Theorem 1.1 with the Lean statement, witness and definitions.
+    It examined the analytic hypotheses, machine model, probability law,
+    cost bounds, selected proof steps, citations and provenance. It found
+    substantive agreement and identified a citation to a special case in
+    Appendix I. The 16 December manuscript corrects that reference. The Lean
+    sources are unchanged. The reviewer received build and axiom reports
+    and did not rerun them. See docs/correspondence.md for coverage and
+    limitations. No independent human mathematical review is claimed.
+
+alignment:
+  namespace: OneNorm
+  statements:
+    - source: "Theorem 1.1, complete statement"
+      lean: OneNorm.completeFactorisation
+      module: Solution
+      status: "proof in source"
+      note: >-
+        The one Comparator target binds the witness before the analytic
+        assumptions. It combines the following three implementation theorems
+        and the proof that the composite filter is nontrivial.
+    - source: "Theorem 1.1, fixed machine and all-input limsup"
+      lean: PaperTheorem.complete
+      module: PaperTheorem
+      status: "proof in source"
+      note: >-
+        For each N ≥ 2 the low-bit-first input is restored, work tapes are
+        cleared and the prime list decodes at every first halt. The machine
+        halts almost surely. Measurable physical time is infinite on nontermination,
+        its extended expectation is finite and its real version is integrable
+        with mean at least one. The limsup uses log(max(1, E[T_N])).
+    - source: "Theorem 1.1, eventual bound"
+      lean: PaperTheorem.eventualBound
+      module: PaperTheorem
+      status: "proof in source"
+      note: "For each positive slack a single threshold works for every larger input on that machine."
+    - source: "Theorem 1.1, composite inputs"
+      lean: PaperTheorem.compositeBound
+      module: PaperTheorem
+      status: "proof in source"
+      note: "The same limsup bound holds along the nontrivial filter of composite integers."
+
+acknowledgements: >-
+  See paper/sections/sources.tex, paper/CompleteFactorisation20261216.bib and docs/research-provenance.md
+  for the detailed attribution of the mathematical methods, manuscript versions
+  and incorporated Lean developments, including indirect sources.

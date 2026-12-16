@@ -1,0 +1,1184 @@
+-- Ported and assembled for Lean 4.36.0. Upstream attribution and terms in vendor/README.md.
+module
+
+public import DZ436.P0180
+public import Mathlib.GroupTheory.FiniteAbelian.Duality
+public import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
+public import Mathlib.SetTheory.Cardinal.Finite
+public import DZ436.P0205
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import Mathlib.NumberTheory.LocalField.Basic
+public import DZ436.P0171
+public import DZ436.P0106
+public import Mathlib.FieldTheory.Galois.Basic
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import DZ436.P0201
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.Algebra.Group.Hom.Basic
+public import DZ436.P0196
+public import Mathlib.FieldTheory.Galois.Abelian
+public import Mathlib.FieldTheory.KrullTopology
+public import Mathlib.RingTheory.Valuation.ValuativeRel.Basic
+public import Mathlib.Topology.Algebra.Constructions
+public import Mathlib.Topology.Algebra.Group.Quotient
+public import DZ436.P0211
+
+@[expose] public section
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.HilbertPairingPerfect
+section
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Perfectness of a finite nondegenerate Hilbert pairing
+
+When the power-class group is finite and the field contains a primitive
+`n`-th root of unity, its full group of `μₙ`-valued characters has the same
+order. Hence a nondegenerate pairing gives an equivalence with that dual.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory.HilbertPairing
+
+universe u
+
+ theorem powerClass_pow_order
+    (K : Type u) [Field K] (n : ℕ+)
+    (a : PowerClassGroup K n) : a ^ (n : ℕ) = 1 := by
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
+  change (QuotientGroup.mk' (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range x) ^
+      (n : ℕ) = 1
+  rw [← map_pow]
+  exact (QuotientGroup.eq_one_iff _).2 ⟨x, rfl⟩
+
+ def characterUnitsEquiv
+    (K : Type u) [Field K] (n : ℕ+) :
+    (PowerClassGroup K n →* rootsOfUnity (n : ℕ) K) ≃
+      (PowerClassGroup K n →* Kˣ) where
+  toFun f := (rootsOfUnity (n : ℕ) K).subtype.comp f
+  invFun f := f.codRestrict (rootsOfUnity (n : ℕ) K) (by
+    intro a
+    change (f a) ^ (n : ℕ) = 1
+    rw [← map_pow, powerClass_pow_order K n a, map_one])
+  left_inv f := by
+    ext a
+    rfl
+  right_inv f := by
+    ext a
+    rfl
+
+/-- A finite nondegenerate pairing on power classes is perfect: its adjoint
+map onto the full group of `μₙ`-valued characters is bijective. -/
+theorem IsNondegenerate.bijective
+    {K : Type u} [Field K] {n : ℕ+}
+    [Finite (PowerClassGroup K n)]
+    {B : HilbertPairing K n}
+    (hB : B.IsNondegenerate)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
+    Function.Bijective B := by
+  let : NeZero (n : ℕ) := ⟨n.ne_zero⟩
+  let : HasEnoughRootsOfUnity K (n : ℕ) :=
+    { prim := by
+        obtain ⟨ζ, hζ⟩ := hmu
+        exact ⟨ζ, (mem_primitiveRoots n.pos).1 hζ⟩
+      cyc := inferInstance }
+  have hExp : Monoid.exponent (PowerClassGroup K n) ∣ (n : ℕ) :=
+    Monoid.exponent_dvd_of_forall_pow_eq_one
+      (powerClass_pow_order K n)
+  let : HasEnoughRootsOfUnity K
+      (Monoid.exponent (PowerClassGroup K n)) :=
+    HasEnoughRootsOfUnity.of_dvd K hExp
+  have hCard : Nat.card (PowerClassGroup K n) =
+      Nat.card (PowerClassGroup K n →* rootsOfUnity (n : ℕ) K) := by
+    calc
+      Nat.card (PowerClassGroup K n) =
+          Nat.card (PowerClassGroup K n →* Kˣ) :=
+        (CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity
+          (PowerClassGroup K n) K).symm
+      _ = Nat.card (PowerClassGroup K n →* rootsOfUnity (n : ℕ) K) :=
+        (Nat.card_congr (characterUnitsEquiv K n)).symm
+  have : Finite
+      (PowerClassGroup K n →* rootsOfUnity (n : ℕ) K) :=
+    Nat.finite_of_card_ne_zero (by
+      rw [← hCard]
+      exact (Nat.card_pos (α := PowerClassGroup K n)).ne')
+  have hinj : Function.Injective B := by
+    intro a b hab
+    have hOne : B (a * b⁻¹) = 1 := by
+      rw [map_mul, map_inv, hab, mul_inv_cancel]
+    have hEq : a * b⁻¹ = 1 := hB.1 _ (fun c => DFunLike.congr_fun hOne c)
+    exact (mul_inv_eq_one).mp hEq
+  exact (Nat.bijective_iff_injective_and_card B).2 ⟨hinj, hCard⟩
+
+end ClassFieldTheory.HilbertPairing
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.KummerRadicalDegreeEqPowerClassOrder
+section
+
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Degree of a Kummer radical and order of its power class
+
+The order of the class of `a` is the degree of the field generated by an
+`n`-th root of `a`.  The associated Kummer algebra need not be a field: in
+particular, the class of `a = 1` has order one even when the algebra has
+rank `n`.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+universe u
+
+/-- Over a nonarchimedean local field containing `μₙ`, the norm index of
+`K[X]/(Xⁿ-a)` is the order of the class of `a` modulo `n`-th powers. -/
+theorem kummerAlgebraNormSubgroup_index_eq_powerClassOrder
+    (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty) (a : Kˣ) :
+    (kummerAlgebraNormSubgroup K n a).index =
+      orderOf (powerClass K n a) := by
+  let : Small.{0} K := LocalFieldTheory.nonarchimedeanLocalField_small K
+  let S := Shrink.{0} K
+  let : ValuativeRel S := LocalFieldTheory.shrinkLocalFieldValuativeRel K
+  let : IsNonarchimedeanLocalField S :=
+    LocalFieldTheory.shrinkLocalField_isNonarchimedeanLocalField K
+  let e : S ≃+* K := Shrink.ringEquiv K
+  have hnS : ((n : ℕ) : S) ≠ 0 := by
+    intro hz
+    apply hnK
+    have hzK := congrArg e hz
+    simpa [e] using hzK
+  have hmuS : (primitiveRoots (n : ℕ) S).Nonempty := by
+    obtain ⟨ζ, hζ⟩ := hmu
+    refine ⟨e.symm ζ, ?_⟩
+    exact (mem_primitiveRoots n.pos).2
+      (((mem_primitiveRoots n.pos).1 hζ).map_of_injective e.symm.injective)
+  let B₀ : HilbertPairing S n := localHilbertPairing S n hnS hmuS
+  let B : HilbertPairing K n := hilbertPairingOfRingEquiv e n hmuS B₀
+  have hB : HilbertPairing.IsLocalHilbertPairing B :=
+    hilbertPairingOfRingEquiv_isLocalHilbertPairing e n hmuS B₀
+      (localHilbertPairing_isLocalHilbertPairing S n hnS hmuS)
+  let : Finite (PowerClassGroup K n) := powerClassGroup_finite K n hnK
+  have hBbij : Function.Bijective B := hB.2.2.1.bijective hmu
+  let x : PowerClassGroup K n := powerClass K n a
+  let ψ : PowerClassGroup K n →* rootsOfUnity (n : ℕ) K := B x
+  have hnorm :
+      kummerAlgebraNormSubgroup K n a =
+        ψ.ker.comap (powerClass K n) := by
+    ext b
+    change
+      (∃ y : (KummerAlgebra K n a)ˣ,
+        Units.map (Algebra.norm K) y = b) ↔ B.symbol a b = 1
+    constructor
+    · rintro ⟨y, hy⟩
+      apply (hB.2.2.2 a b).2
+      exact ⟨y, congrArg Units.val hy⟩
+    · intro hb
+      obtain ⟨y, hy⟩ := (hB.2.2.2 a b).1 hb
+      refine ⟨y, ?_⟩
+      apply Units.ext
+      exact hy
+  have hpowerClass : Function.Surjective (powerClass K n) := by
+    change Function.Surjective
+      (QuotientGroup.mk'
+        (powMonoidHom (n : ℕ) : Kˣ →* Kˣ).range)
+    exact QuotientGroup.mk'_surjective _
+  have hψOrder : orderOf ψ = orderOf x := by
+    simpa [ψ] using orderOf_injective B hBbij.1 x
+  have hcardRange : Nat.card ψ.range = orderOf ψ := by
+    apply Nat.dvd_antisymm
+    · obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ψ.range)
+      rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
+      obtain ⟨y, hy⟩ := g.property
+      calc
+        orderOf g = orderOf (g : rootsOfUnity (n : ℕ) K) :=
+          (Subgroup.orderOf_coe g).symm
+        _ = orderOf (ψ y) := by rw [hy]
+        _ ∣ orderOf ψ := by
+          apply orderOf_dvd_of_pow_eq_one
+          have hp := congrArg
+            (fun f : PowerClassGroup K n →* rootsOfUnity (n : ℕ) K => f y)
+            (pow_orderOf_eq_one ψ)
+          simpa only [MonoidHom.pow_apply, MonoidHom.one_apply] using hp
+    · apply orderOf_dvd_of_pow_eq_one
+      apply MonoidHom.ext
+      intro y
+      change ψ y ^ Nat.card ψ.range = 1
+      let z : ψ.range := ⟨ψ y, ⟨y, rfl⟩⟩
+      have hz : z ^ Nat.card ψ.range = 1 := pow_card_eq_one'
+      simpa [z] using congrArg Subtype.val hz
+  calc
+    (kummerAlgebraNormSubgroup K n a).index =
+        (ψ.ker.comap (powerClass K n)).index :=
+      congrArg (fun H : Subgroup Kˣ ↦ H.index) hnorm
+    _ = ψ.ker.index := ψ.ker.index_comap_of_surjective hpowerClass
+    _ = Nat.card ψ.range := Subgroup.index_ker ψ
+    _ = orderOf ψ := hcardRange
+    _ = orderOf (powerClass K n a) := by simpa [x] using hψOrder
+
+end ClassFieldTheory
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.KummerAlgebraOneNormSurjective
+section
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# The reducible Kummer algebra at one
+
+Even when its rank is `n`, the algebra `K[X]/(Xⁿ-1)` has surjective norm
+under the local Kummer hypotheses. This is the simplest instance showing
+that norm index and algebra rank are different invariants.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+universe u
+
+/-- The Kummer algebra defined by `Xⁿ-1` has full unit norm image. -/
+theorem kummerAlgebraNormSubgroup_one_eq_top
+    (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
+    kummerAlgebraNormSubgroup K n 1 = ⊤ := by
+  let : Small.{0} K := LocalFieldTheory.nonarchimedeanLocalField_small K
+  let S := Shrink.{0} K
+  let : ValuativeRel S := LocalFieldTheory.shrinkLocalFieldValuativeRel K
+  let : IsNonarchimedeanLocalField S :=
+    LocalFieldTheory.shrinkLocalField_isNonarchimedeanLocalField K
+  let e : S ≃+* K := Shrink.ringEquiv K
+  have hnS : ((n : ℕ) : S) ≠ 0 := by
+    intro hz
+    apply hnK
+    have hzK := congrArg e hz
+    simpa [e] using hzK
+  have hmuS : (primitiveRoots (n : ℕ) S).Nonempty := by
+    obtain ⟨ζ, hζ⟩ := hmu
+    refine ⟨e.symm ζ, ?_⟩
+    exact (mem_primitiveRoots n.pos).2
+      (((mem_primitiveRoots n.pos).1 hζ).map_of_injective e.symm.injective)
+  let B₀ : HilbertPairing S n := localHilbertPairing S n hnS hmuS
+  let B : HilbertPairing K n := hilbertPairingOfRingEquiv e n hmuS B₀
+  have hB : HilbertPairing.IsLocalHilbertPairing B :=
+    hilbertPairingOfRingEquiv_isLocalHilbertPairing e n hmuS B₀
+      (localHilbertPairing_isLocalHilbertPairing S n hnS hmuS)
+  apply top_unique
+  intro b _
+  have hbNorm : IsKummerNorm K n 1 b :=
+    (hB.2.2.2 1 b).1 (by simp [HilbertPairing.symbol])
+  obtain ⟨y, hy⟩ := hbNorm
+  refine ⟨y, ?_⟩
+  apply Units.ext
+  exact hy
+
+end ClassFieldTheory
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.LocalHilbertPairingExists
+section
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Existence of the local Hilbert pairing
+
+Let `K` be a nonarchimedean local field containing the `n`-th roots of
+unity, with `n` nonzero in `K`.  The local Hilbert symbol descends to a
+bimultiplicative pairing
+
+`Kˣ / (Kˣ)^n × Kˣ / (Kˣ)^n → μₙ(K)`.
+
+The theorem below records the pairing laws without naming a particular
+implementation of local reciprocity in its statement. Its proof imports the
+implementation layer. The witness satisfies the
+Steinberg relation, skew-symmetry, nondegeneracy in both variables, and the
+Kummer norm-residue vanishing criterion.  Multiplicativity is already part
+of the type `HilbertPairing K n`.  These properties still leave the harmless
+choice of a normalization of the values in `μₙ` explicit.
+-/
+
+namespace ClassFieldTheory
+
+universe u
+
+/-- A nonarchimedean local field containing the `n`-th roots of unity admits
+a nondegenerate, skew-symmetric Hilbert pairing satisfying the Steinberg and
+Kummer norm-residue laws. -/
+theorem exists_localHilbertPairing
+    (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
+    ∃ B : HilbertPairing K n,
+      HilbertPairing.IsLocalHilbertPairing B := by
+  let : Small.{0} K := LocalFieldTheory.nonarchimedeanLocalField_small K
+  let S := Shrink.{0} K
+  let : ValuativeRel S := LocalFieldTheory.shrinkLocalFieldValuativeRel K
+  let : IsNonarchimedeanLocalField S :=
+    LocalFieldTheory.shrinkLocalField_isNonarchimedeanLocalField K
+  let e : S ≃+* K := Shrink.ringEquiv K
+  have hnS : ((n : ℕ) : S) ≠ 0 := by
+    intro hz
+    apply hnK
+    have hzK := congrArg e hz
+    simpa [e] using hzK
+  have hmuS : (primitiveRoots (n : ℕ) S).Nonempty := by
+    obtain ⟨ζ, hζ⟩ := hmu
+    refine ⟨e.symm ζ, ?_⟩
+    exact (mem_primitiveRoots n.pos).2
+      (((mem_primitiveRoots n.pos).1 hζ).map_of_injective e.symm.injective)
+  let B : HilbertPairing S n := localHilbertPairing S n hnS hmuS
+  exact ⟨hilbertPairingOfRingEquiv e n hmuS B,
+    hilbertPairingOfRingEquiv_isLocalHilbertPairing e n hmuS B
+      (localHilbertPairing_isLocalHilbertPairing S n hnS hmuS)⟩
+
+end ClassFieldTheory
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.LocalHilbertPairingPerfectExists
+section
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# A perfect local Hilbert pairing
+
+For a nonarchimedean local field in which `n` is nonzero and the `n`-th
+roots of unity are present, the Hilbert pairing identifies power classes
+with all `μₙ`-valued characters of the power-class group.
+-/
+
+namespace ClassFieldTheory
+
+universe u
+
+/-- There is a local Hilbert pairing whose adjoint map to the full
+`μₙ`-valued character group is bijective. -/
+theorem exists_perfectLocalHilbertPairing
+    (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
+    ∃ B : HilbertPairing K n,
+      B.IsLocalHilbertPairing ∧ Function.Bijective B := by
+  let : Finite (PowerClassGroup K n) :=
+    powerClassGroup_finite K n hnK
+  obtain ⟨B, hB⟩ := exists_localHilbertPairing K n hnK hmu
+  refine ⟨B, hB, ?_⟩
+  exact hB.2.2.1.bijective hmu
+
+end ClassFieldTheory
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.LocalHilbertPairingArtinNormalization
+section
+
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# A local Hilbert pairing compatible with arithmetic Artin reciprocity
+
+The pairing and the Artin maps in this theorem are chosen together. The
+algebraic pairing laws alone do not determine the values in `μₙ(K)`.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+/-- One local Hilbert pairing is compatible, at the level of values, with
+continuous local Artin maps on its simple Kummer extensions. The first
+pairing argument in the displayed action is the Artin input; the second
+determines the radical. Thus the symbol with the radical first is the
+inverse of the displayed Artin action ratio, by skew-symmetry. This is the
+geometric local convention used in the local--global comparison. -/
+theorem exists_localHilbertPairing_artinNormalization
+    (K : Type) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
+    (hmu : (primitiveRoots (n : ℕ) K).Nonempty) :
+    ∃ B : HilbertPairing K n,
+      HilbertPairing.IsLocalHilbertPairing B ∧
+      ∀ a : Kˣ, ∃ β : SeparableClosure K,
+        β ^ (n : ℕ) = algebraMap K (SeparableClosure K) (a : K) ∧
+        let E := IntermediateField.adjoin K {β}
+        ∃ artin : Kˣ →ₜ* (E ≃ₐ[K] E),
+          Function.Surjective artin ∧
+          ∀ b : Kˣ,
+            artin b
+                (⟨β, IntermediateField.subset_adjoin K {β}
+                  (Set.mem_singleton β)⟩ : E) =
+              algebraMap K E
+                  ((B (powerClass K n b) (powerClass K n a)).1 : K) *
+                (⟨β, IntermediateField.subset_adjoin K {β}
+                  (Set.mem_singleton β)⟩ : E) := by
+  let B : HilbertPairing K n := localHilbertPairing K n hnK hmu
+  refine ⟨B, localHilbertPairing_isLocalHilbertPairing K n hnK hmu, ?_⟩
+  intro a
+  let β : SeparableClosure K := KummerTheory.chosenSimpleKummerRoot K n hnK a
+  have hβ : β ^ (n : ℕ) = algebraMap K (SeparableClosure K) (a : K) :=
+    KummerTheory.chosenSimpleKummerRoot_pow K n hnK a
+  refine ⟨β, hβ, ?_⟩
+  let E := KummerTheory.chosenSimpleKummerExtension K n hnK a
+  let : FiniteDimensional K E :=
+    KummerTheory.chosenSimpleKummerExtension_finiteDimensional K n hnK a
+  let : IsAbelianGalois K E :=
+    KummerTheory.chosenSimpleKummerExtension_isAbelianGalois K n hnK hmu a
+  let artin : Kˣ →ₜ* (E ≃ₐ[K] E) :=
+    LocalClassFieldTheory.abelianLocalArtinMap K E
+  refine ⟨artin,
+    LocalClassFieldTheory.abelianLocalArtinMap_surjective K E, ?_⟩
+  intro b
+  let βu : Eˣ := KummerTheory.chosenSimpleKummerRootUnit K n hnK a
+  let σ : E ≃ₐ[K] E :=
+    LocalClassFieldTheory.Kummer.chosenSimpleKummerNormResidueAutomorphism
+      K n hnK hmu a b
+  have hσ : σ = artin b := by
+    change LocalClassFieldTheory.abelianLocalArtinMonoidHom K E b = artin b
+    exact (DFunLike.congr_fun
+      (LocalClassFieldTheory.abelianLocalArtinMap_toMonoidHom K E) b).symm
+  have hroot :
+      Units.map (algebraMap K E).toMonoidHom
+          (B (powerClass K n b) (powerClass K n a)).1 =
+        KummerTheory.rootQuotient (K := K) (L := E) βu σ := by
+    simpa only [B, E, βu, σ] using
+      (localHilbertPairing_artin_rootQuotient K n hnK hmu a b)
+  have hact : Units.map σ.toMonoidHom βu =
+      Units.map (algebraMap K E).toMonoidHom
+          (B (powerClass K n b) (powerClass K n a)).1 * βu := by
+    calc
+      Units.map σ.toMonoidHom βu =
+          KummerTheory.rootQuotient (K := K) (L := E) βu σ * βu := by
+            simp only [KummerTheory.rootQuotient]
+            rw [div_mul_cancel]
+            simp only [AlgEquiv.smul_units_def]
+            apply Units.ext
+            rfl
+      _ = _ := by rw [hroot]
+  have hfield := congrArg Units.val hact
+  change σ
+      (⟨β, IntermediateField.subset_adjoin K {β}
+        (Set.mem_singleton β)⟩ : E) =
+    algebraMap K E
+        ((B (powerClass K n b) (powerClass K n a)).1 : K) *
+      (⟨β, IntermediateField.subset_adjoin K {β}
+        (Set.mem_singleton β)⟩ : E) at hfield
+  rw [hσ] at hfield
+  exact hfield
+
+end ClassFieldTheory
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.LocalHilbertPairingExponentCompatibility
+section
+
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Compatibility of Hilbert pairings at divisible exponents
+
+Pairings constructed from the same arithmetic local Artin maps can be chosen
+compatibly when `m ∣ n`. Their values are compared in `Kˣ`, since they belong
+to different roots-of-unity subgroups. The public norm criterion places the
+radical in the first argument. With that convention, the root-quotient
+formula for arithmetic Artin has an inverse; the inverse occurs on both
+sides of the exponent comparison and does not change the formula below.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+universe u
+
+/-- For `m ∣ n`, there are local Hilbert pairings at exponents `m` and `n`
+whose values satisfy `(a,b)ₘ = (a,b)ₙ ^ (n/m)` in the base-field unit group.
+Neither pairing is asserted to be determined by the algebraic laws alone. -/
+theorem exists_compatibleLocalHilbertPairings_of_dvd
+    (K : Type u) [Field K] [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (m n : ℕ+) (hnK : ((n : ℕ) : K) ≠ 0)
+    (hmuN : (primitiveRoots (n : ℕ) K).Nonempty)
+    (hmn : (m : ℕ) ∣ (n : ℕ)) :
+    ∃ Bm : HilbertPairing K m,
+      HilbertPairing.IsLocalHilbertPairing Bm ∧
+      ∃ Bn : HilbertPairing K n,
+        HilbertPairing.IsLocalHilbertPairing Bn ∧
+        ∀ a b : Kˣ,
+          (Bm (powerClass K m a) (powerClass K m b)).1 =
+            (Bn (powerClass K n a) (powerClass K n b)).1 ^
+              ((n : ℕ) / (m : ℕ)) := by
+  obtain ⟨q, hq⟩ := hmn
+  let : Small.{0} K := LocalFieldTheory.nonarchimedeanLocalField_small K
+  let S := Shrink.{0} K
+  let : ValuativeRel S := LocalFieldTheory.shrinkLocalFieldValuativeRel K
+  let : IsNonarchimedeanLocalField S :=
+    LocalFieldTheory.shrinkLocalField_isNonarchimedeanLocalField K
+  let e : S ≃+* K := Shrink.ringEquiv K
+  have hnS : ((n : ℕ) : S) ≠ 0 := by
+    intro hz
+    apply hnK
+    have hzK := congrArg e hz
+    simpa [e] using hzK
+  have hmS : ((m : ℕ) : S) ≠ 0 := by
+    intro hz
+    apply hnS
+    rw [hq, Nat.cast_mul, hz, zero_mul]
+  have hmuNS : (primitiveRoots (n : ℕ) S).Nonempty := by
+    obtain ⟨ζ, hζ⟩ := hmuN
+    refine ⟨e.symm ζ, ?_⟩
+    exact (mem_primitiveRoots n.pos).2
+      (((mem_primitiveRoots n.pos).1 hζ).map_of_injective e.symm.injective)
+  have hmuMS : (primitiveRoots (m : ℕ) S).Nonempty := by
+    obtain ⟨ζ, hζ⟩ := hmuNS
+    refine ⟨ζ ^ q, (mem_primitiveRoots m.pos).2 ?_⟩
+    exact IsPrimitiveRoot.pow n.pos ((mem_primitiveRoots n.pos).1 hζ)
+      (by rw [mul_comm]; exact hq)
+  let Bm₀ : HilbertPairing S m := localHilbertPairing S m hmS hmuMS
+  let Bn₀ : HilbertPairing S n := localHilbertPairing S n hnS hmuNS
+  let Bm : HilbertPairing K m := hilbertPairingOfRingEquiv e m hmuMS Bm₀
+  let Bn : HilbertPairing K n := hilbertPairingOfRingEquiv e n hmuNS Bn₀
+  refine ⟨Bm,
+    hilbertPairingOfRingEquiv_isLocalHilbertPairing e m hmuMS Bm₀
+      (localHilbertPairing_isLocalHilbertPairing S m hmS hmuMS),
+    Bn,
+    hilbertPairingOfRingEquiv_isLocalHilbertPairing e n hmuNS Bn₀
+      (localHilbertPairing_isLocalHilbertPairing S n hnS hmuNS), ?_⟩
+  intro a b
+  let eu : Sˣ ≃* Kˣ := Units.mapEquiv e.toMulEquiv
+  let a₀ : Sˣ := eu.symm a
+  let b₀ : Sˣ := eu.symm b
+  have hsource :
+      (Bm₀ (powerClass S m a₀) (powerClass S m b₀)).1 =
+        (Bn₀ (powerClass S n a₀) (powerClass S n b₀)).1 ^
+          ((n : ℕ) / (m : ℕ)) := by
+    change (localHilbertPairing S m hmS hmuMS
+        (powerClass S m a₀) (powerClass S m b₀)).1 =
+      (localHilbertPairing S n hnS hmuNS
+        (powerClass S n a₀) (powerClass S n b₀)).1 ^
+          ((n : ℕ) / (m : ℕ))
+    rw [localHilbertPairing_powerClass, localHilbertPairing_powerClass]
+    change
+      (LocalClassFieldTheory.Kummer.localHilbertSymbol
+        S m hmS hmuMS a₀ b₀).1 =
+      (LocalClassFieldTheory.Kummer.localHilbertSymbol
+        S n hnS hmuNS a₀ b₀).1 ^ ((n : ℕ) / (m : ℕ))
+    exact LocalClassFieldTheory.Kummer.localHilbertSymbol_exponentCompatibility
+      S m n hmS hnS hmuMS hmuNS ⟨q, hq⟩ a₀ b₀
+  have htransport
+      (r : ℕ+) (hmuR : (primitiveRoots (r : ℕ) S).Nonempty)
+      (x : rootsOfUnity (r : ℕ) S) :
+      (rootsOfUnityEquivOfRingEquiv e r hmuR x).1 = eu x.1 := by
+    let : NeZero (r : ℕ) := ⟨r.pos.ne'⟩
+    apply Units.ext
+    exact (val_rootsOfUnityEquivOfPrimitiveRoots_apply_coe
+      e.injective hmuR x).symm
+  change
+    (hilbertPairingOfRingEquiv e m hmuMS Bm₀
+      (powerClass K m a) (powerClass K m b)).1 =
+    (hilbertPairingOfRingEquiv e n hmuNS Bn₀
+      (powerClass K n a) (powerClass K n b)).1 ^
+        ((n : ℕ) / (m : ℕ))
+  rw [hilbertPairingOfRingEquiv_apply,
+    powerClassGroupEquivOfRingEquiv_symm_powerClass,
+    powerClassGroupEquivOfRingEquiv_symm_powerClass,
+    hilbertPairingOfRingEquiv_apply,
+    powerClassGroupEquivOfRingEquiv_symm_powerClass,
+    powerClassGroupEquivOfRingEquiv_symm_powerClass,
+    htransport m hmuMS, htransport n hmuNS]
+  simpa only [eu, a₀, b₀, map_pow] using congrArg eu hsource
+
+end ClassFieldTheory
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.LocalHilbertPairingInverse
+section
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Inverting the values of a local Hilbert pairing
+
+The algebraic laws and norm-vanishing criterion are invariant under inversion
+of every value. Thus these conditions alone do not distinguish the value
+convention used by a normalized local Artin map. This theorem does not assert
+that a pairing and its inverse are distinct.
+-/
+
+namespace ClassFieldTheory.HilbertPairing
+
+universe u
+
+/-- Inverting every value preserves the local Hilbert-pairing axioms. -/
+theorem IsLocalHilbertPairing.inv
+    {K : Type u} [Field K] {n : ℕ+}
+    {B : HilbertPairing K n}
+    (hB : B.IsLocalHilbertPairing) :
+    (B⁻¹).IsLocalHilbertPairing := by
+  rcases hB with ⟨hsteinberg, hskew, hnondegenerate, hnorm⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro a ha
+    simpa only [symbol, MonoidHom.inv_apply, inv_eq_one] using hsteinberg a ha
+  · intro a b
+    simpa only [MonoidHom.inv_apply] using
+      congrArg (fun z : rootsOfUnity (n : ℕ) K => z⁻¹) (hskew a b)
+  · constructor
+    · intro a ha
+      apply hnondegenerate.1 a
+      intro b
+      simpa only [MonoidHom.inv_apply, inv_eq_one] using ha b
+    · intro b hb
+      apply hnondegenerate.2 b
+      intro a
+      simpa only [MonoidHom.inv_apply, inv_eq_one] using hb a
+  · intro a b
+    simpa only [symbol, MonoidHom.inv_apply, inv_eq_one] using hnorm a b
+
+end ClassFieldTheory.HilbertPairing
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.LocalHilbertPairingNormCriterion
+section
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Norm-residue criterion for a local Hilbert pairing
+
+The vanishing of a local Hilbert symbol is equivalent to a concrete Kummer
+norm condition.  The Kummer algebra is the canonical Mathlib quotient
+`K[X] / (X^n - a)`, so the statement does not choose a root in an algebraic
+closure.
+-/
+
+namespace ClassFieldTheory
+
+universe u
+
+/-- A local Hilbert pairing evaluates to one exactly on Kummer norms. -/
+theorem localHilbertPairing_eq_one_iff_isKummerNorm
+    (K : Type u) [Field K] (n : ℕ+)
+    (B : HilbertPairing K n)
+    (hB : HilbertPairing.IsLocalHilbertPairing B)
+    (a b : Kˣ) :
+    B.symbol a b = 1 ↔ IsKummerNorm K n a b := by
+  exact hB.2.2.2 a b
+
+end ClassFieldTheory
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.HilbertPairingSymbolMul
+section
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+set_option autoImplicit false
+
+/-!
+# Multiplicativity of Hilbert-pairing symbols
+
+A Hilbert pairing is a homomorphism in each power-class argument.  These
+formulas expose that structure directly on representatives in `Kˣ`.
+-/
+
+namespace ClassFieldTheory.HilbertPairing
+
+universe u
+
+/-- The symbol is multiplicative in its first representative. -/
+@[simp]
+theorem symbol_mul_left
+    {K : Type u} [Field K] {n : ℕ+}
+    (B : HilbertPairing K n) (a b c : Kˣ) :
+    B.symbol (a * b) c = B.symbol a c * B.symbol b c := by
+  simp only [symbol, map_mul, MonoidHom.mul_apply]
+
+end ClassFieldTheory.HilbertPairing
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.HilbertSymbols.HilbertPairingSymbolMulRight
+section
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+set_option autoImplicit false
+
+/-!
+# Hilbert-pairing symbol multiplication in the second argument
+
+The symbol is multiplicative in its second representative.
+-/
+
+namespace ClassFieldTheory.HilbertPairing
+
+universe u
+
+/-- The symbol is multiplicative in its second representative. -/
+@[simp]
+theorem symbol_mul_right
+    {K : Type u} [Field K] {n : ℕ+}
+    (B : HilbertPairing K n) (a b c : Kˣ) :
+    B.symbol a (b * c) = B.symbol a b * B.symbol a c := by
+  simp only [symbol, map_mul]
+
+end ClassFieldTheory.HilbertPairing
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.LocalClassFieldTheory.FiniteAbelianLocalReciprocityQuotientEquivOfArtin
+section
+
+
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# The norm quotient induced by a specified finite local Artin map
+
+The first isomorphism theorem determines the quotient equivalence from any
+specified continuous surjective homomorphism with the field-norm kernel.
+This is distinct from uniqueness of the Artin map itself.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+universe u v
+
+/-- Any specified continuous surjective homomorphism with the field-norm
+kernel induces one and only one continuous equivalence of the norm quotient.
+The equivalence evaluates to the specified map on every quotient class. -/
+theorem finiteAbelianLocalReciprocity_quotientEquiv_of_artin
+    (K : Type u) (L : Type v)
+    [Field K] [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsAbelianGalois K L]
+    [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K]
+    (artin : Kˣ →ₜ* (L ≃ₐ[K] L))
+    (hsurj : Function.Surjective artin)
+    (hker : artin.ker = fieldNormSubgroup K L) :
+    ∃! e : FieldNormQuotient K L ≃ₜ* (L ≃ₐ[K] L),
+      ∀ x : Kˣ, e (QuotientGroup.mk' (fieldNormSubgroup K L) x) = artin x := by
+  have hOpen : IsOpen (fieldNormSubgroup K L : Set Kˣ) := by
+    have hOpenKer : IsOpen (artin.ker : Set Kˣ) := by
+      change IsOpen (artin ⁻¹' {1})
+      exact (isOpen_discrete {1}).preimage artin.continuous
+    rwa [← hker]
+  have hDiscrete : DiscreteTopology (FieldNormQuotient K L) :=
+    QuotientGroup.discreteTopology hOpen
+  let e₀ : FieldNormQuotient K L ≃* (L ≃ₐ[K] L) :=
+    (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
+      (QuotientGroup.quotientKerEquivOfSurjective artin.toMonoidHom hsurj)
+  let e : FieldNormQuotient K L ≃ₜ* (L ≃ₐ[K] L) :=
+    { e₀ with
+      continuous_toFun := @continuous_of_discreteTopology
+        (FieldNormQuotient K L) _ hDiscrete (L ≃ₐ[K] L) _ e₀
+      continuous_invFun := continuous_of_discreteTopology }
+  have he (x : Kˣ) :
+      e (QuotientGroup.mk' (fieldNormSubgroup K L) x) = artin x := by
+    change e₀ (QuotientGroup.mk' (fieldNormSubgroup K L) x) = artin x
+    change (QuotientGroup.quotientKerEquivOfSurjective
+      artin.toMonoidHom hsurj)
+      ((QuotientGroup.quotientMulEquivOfEq hker.symm)
+        (QuotientGroup.mk x)) = artin x
+    rw [QuotientGroup.quotientMulEquivOfEq_mk]
+    rfl
+  refine ⟨e, he, ?_⟩
+  intro e' he'
+  apply ContinuousMulEquiv.ext
+  intro y
+  obtain ⟨x, rfl⟩ :=
+    QuotientGroup.mk'_surjective (fieldNormSubgroup K L) y
+  exact (he' x).trans (he x).symm
+
+end ClassFieldTheory
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.LocalClassFieldTheory.FiniteAbelianLocalReciprocityQuotientEquivMk
+section
+
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# The local norm quotient is induced by the Artin map
+
+The existence statements for the finite Artin map and the norm-quotient
+isomorphism alone do not say that their witnesses agree. Here a single
+canonical Artin map is chosen, and its quotient isomorphism is characterized
+uniquely by its values on classes of nonzero field elements.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+/-- The continuous norm-quotient equivalence is uniquely determined by the
+canonical finite local Artin map, with the expected value on every class. -/
+theorem finiteAbelianLocalReciprocity_quotientEquiv_mk
+    (K L : Type)
+    [Field K] [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsAbelianGalois K L]
+    [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K] :
+    ∃ artin : Kˣ →ₜ* (L ≃ₐ[K] L),
+      Function.Surjective artin ∧
+      artin.ker = fieldNormSubgroup K L ∧
+      ∃! e : FieldNormQuotient K L ≃ₜ* (L ≃ₐ[K] L),
+        ∀ x : Kˣ, e (QuotientGroup.mk' (fieldNormSubgroup K L) x) = artin x := by
+  let artin := LocalClassFieldTheory.abelianLocalArtinMap K L
+  have hker : artin.ker = fieldNormSubgroup K L := by
+    change (LocalClassFieldTheory.abelianLocalArtinMap K L).toMonoidHom.ker =
+      LocalFieldTheory.localNormSubgroup K L
+    exact LocalClassFieldTheory.abelianLocalArtinMap_ker K L
+  exact ⟨artin, LocalClassFieldTheory.abelianLocalArtinMap_surjective K L,
+    hker,
+    finiteAbelianLocalReciprocity_quotientEquiv_of_artin K L artin
+      (LocalClassFieldTheory.abelianLocalArtinMap_surjective K L) hker⟩
+
+end ClassFieldTheory
+
+end
+
+end
+
+-- Begin source: ClassFieldTheory.Theorems.LocalClassFieldTheory.FiniteAbelianLocalReciprocityQuotient
+section
+
+
+
+
+
+
+
+
+
+
+
+/-
+Copyright (c) 2026 Naganori Yamaguchi (https://github.com/n-yamaguchi-0729). All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
+-/
+
+
+
+
+
+
+
+
+set_option autoImplicit false
+
+/-!
+# Quotient form of finite abelian local reciprocity
+
+This module states the quotient formulation of local reciprocity for a
+finite abelian extension `L / K` of a nonarchimedean local field.  Under the
+finite-dimensional, abelian-Galois, valuative, and topological assumptions,
+the conclusion identifies `Kˣ / N_{L/K}(Lˣ)` with the ordinary Galois group
+by a continuous multiplicative equivalence.
+-/
+
+noncomputable section
+
+namespace ClassFieldTheory
+
+/-- The field-norm quotient is continuously multiplicatively equivalent to
+the finite abelian Galois group. -/
+theorem finiteAbelianLocalReciprocity_quotient
+    (K L : Type)
+    [Field K] [Field L] [Algebra K L]
+    [FiniteDimensional K L] [IsAbelianGalois K L]
+    [ValuativeRel K] [TopologicalSpace K]
+    [IsNonarchimedeanLocalField K] :
+    Nonempty
+      (FieldNormQuotient K L ≃ₜ* (L ≃ₐ[K] L)) := by
+  exact LocalCFT.finiteAbelianLocalReciprocity_quotient K L
+
+end ClassFieldTheory
+
+end
+
+end

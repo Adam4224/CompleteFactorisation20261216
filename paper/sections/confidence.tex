@@ -1,0 +1,142 @@
+\subsection{Confidence in the fixed machine}\label{ar:confidence}
+
+For the adaptive use of bounded extraction compare
+\cite[Lemma~E.11]{keybreak2}. We give the actual repetition counts
+because the probability of missing a factor has to be small even
+after summing over all reached screens.
+
+The parameter \(L_c\) of Lemma~\ref{ar:extract} is an integer
+repetition multiplier. The machine uses
+\[
+                         L_c=\ell(N)=n_b
+\]
+at every numerical extraction, including calls on smaller cofactors.
+Here \(N\) is the input to the current factoring node. In particular,
+a descent working on a norm \(a\) does not use \(\ell(a)\) in place of
+\(L_c\). The same original bit length \(n_b\) is used when a report
+starts a new extraction on the residual left by the first one.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.28\linewidth}p{.44\linewidth}p{.21\linewidth}@{}}
+\toprule
+Caller & Numerical extraction & Arguments in the machine\\
+\midrule
+Preliminary branch
+  & Genus two through \(Y_0\). The splitter may stop at the first verified
+    proper divisor of \(N\).
+  & \(a\le N,\ L_c=n_b\)\\
+Private screen \(j\)
+  & Genus two through \(\min(B_A,y_j)\), then elliptic through \(y_j\)
+    on the residual.
+  & \(a\le N,\ L_c=n_b\) in both passes\\
+Rational, low main algebraic and auxiliary queries
+  & Genus two through the cutoff \(y\) of that query.
+  & \(a\le N^3,\ L_c=n_b\)\\
+High main algebraic queries, including routed sources
+  & Genus two through \(B_A\), then elliptic through the child cutoff
+    \(y\) on the residual.
+  & \(a\le N^3,\ L_c=n_b\) in both passes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a genus-two branch with extraction cutoff \(y\), the scalar
+cutoff is \(2^{h_y}\). On an unresolved branch the controller
+allots
+\[
+                 n_b\,2^{\lceil 1001h_y/1000\rceil}
+\]
+curve trials.
+
+For an elliptic branch with current cofactor \(a\), it
+uses scalar cutoff \(2^{\lceil7071h_y/10000\rceil}\) and allots
+\[
+   (\ell(a)+\ell(y)+1)^2 n_b\,
+                  2^{\lceil500021213h_y/707100000\rceil}
+\]
+curve trials.
+
+The elliptic triple draws three residues modulo \(a\).
+For each coordinate it tries at most \(n_b^4\) fresh \(\ell(a)\)-bit
+words, accepting the first below \(a\). An exhausted draw is a failed
+curve trial. The bound \(n_b^4\) is the sampling limit and is distinct
+from the repetition multiplier. Deterministic prime, power or divisor
+returns can precede the curve trials. These are integer limits derived
+from the input and cutoff.
+
+In the general genus-two reader each
+allotted packet consists of eight \(\ell(a)\)-bit words. It keeps the
+first verified divisor and drains the remaining packets in that block,
+without doing further curve tests after that divisor. This preserves
+the prescribed unused suffix at the next call. The preliminary
+splitter can stop on the first proper divisor. The fast elliptic
+reader stops on the first verified divisor or on exhaustion.
+
+Each curve trial costs its scalar-loop width times a polynomial in the
+bit widths and \(n_b\). This includes counter updates, local arithmetic
+and bounded rejection sampling. The extraction tree has at most
+\(2\ell(a)\) nodes at which a branch can fail. The tape
+implementation has polynomial overhead for saving, restoring and clearing the local state. Thus the
+extra factors from \(L_c=n_b\), elliptic rejection sampling and the
+branch count are polynomial in \(n_b\). The nonpolynomial factors in
+the two transition bounds are respectively
+\[
+    2^{h_y+\lceil1001 h_y/1000\rceil},\qquad
+    2^{\lceil7071h_y/10000\rceil+
+       \lceil500021213h_y/707100000\rceil}.
+\]
+A combined report takes the sum of the two times.
+Section~\ref{sec:prices} counts every visit, including a rejection.
+Section~\ref{sec:uniform} includes the timer and cleanup even when
+the machine interrupts a report.
+
+\paragraph{Numerical omissions and the trial's success budget.}
+The finite-word proof uses the dyadic one-branch omission bound
+\(2^{-128L_c}\). Summing over the reached extraction tree gives
+\(2\ell(a)2^{-128L_c}\) for a genus-two report. A combined report has
+omission bound \(4\ell(a)2^{-128L_c}\) when every required prime above
+the first cutoff meets the elliptic goodness condition. Condition on
+the genus-two report first, and on its success apply the elliptic
+estimate to the actual residual with fresh bits. An omitted required
+prime in the first report is already charged to that report.
+These bounds concern a required prime power left in a residual, and
+apply under the corresponding hypotheses of Lemma~\ref{ar:extract}.
+
+For the preliminary branch the bound \(2n_b2^{-128n_b}\) is at most
+\(1/4\). This gives the \(3/4\) success floor used on sufficiently
+large inadmissible composites.
+
+On qualifying inputs the rational and algebraic reports each
+have failure probability at most \(1/16\). For the auxiliary
+genus-two report on qualifying smooth arguments the bound is
+\(1/32\). The three search caps then give an exhaustion probability
+of at most \(1/P_N\) on a supplied recursive request, where
+\[
+                      P_N=16\,2^{n_b}(n_b+1).
+\]
+This is a probability denominator proved from the search caps of
+Appendix~\ref{sec:schedule}.
+
+For a represented private norm the five screen omissions sum to at
+most \(20n_b2^{-128n_b}\). A launch has at most \(n_b\) verified
+prime-power entries, so the probability of failure on its full source list is
+at most \(n_b/P_N\le1/(16\,2^{n_b})\). Condition on the class array
+and then on each reached screen history to apply these estimates to
+the actual factor list. Summing over the \(R_c-1\) raw private slots
+gives a total probability of numerical or recursive failure bounded eventually
+by
+\[
+ (R_c-1)\left(20n_b\,2^{-128n_b}+\frac{1}{16\,2^{n_b}}\right)
+                  \le e^{-H}.
+\]
+Here \(\log(R_c-1)=O_k(H)\) and \(H=o(n_b)\). The bound is conditional
+on a represented shared class. It is added to the row-shortage and
+visit-cap errors before averaging over that shared draw.
+
+On an
+initialised covering auxiliary pool, the exhaustion risk on the
+retained requests is at most \(B_R/P_N\le e^{-H}\), by summing
+over their enclosing rational-prime alphabet. The machine only
+visits the distinct requests from the retained rows. These losses
+enter Theorem~\ref{ar:caller} before the fixed reductions giving
+\(41013/(524288K_N)\).

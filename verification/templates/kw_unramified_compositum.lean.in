@@ -1,0 +1,73 @@
+/-! Astra 6.2. Unramified composita in a Galois ambient field on the common Mathlib pin. -/
+private theorem kw_inertia_le_fixing {L : Type*} [Field L] [NumberField L]
+    [IsGalois ℚ L] (F : IntermediateField ℚ L)
+    (P : Ideal (𝓞 L)) [P.IsMaximal] {p : Ideal ℤ} [p.IsMaximal] [P.LiesOver p]
+    (hF : Algebra.IsUnramifiedIn (𝓞 F) p) :
+    inertia Gal(L/ℚ) P ≤ F.fixingSubgroup := by
+  classical
+  let Q := under (𝓞 F) P
+  have qOver : Q.LiesOver p := LiesOver.tower_bot P Q p
+  have qPrime : Q.IsPrime := Ideal.IsPrime.under (𝓞 F) P
+  have qMax : Q.IsMaximal := IsMaximal.of_isMaximal_liesOver P Q
+  have eQ : Q.ramificationIdx ℤ = 1 := hF.ramificationIdx_eq_one qOver
+  have eP : P.ramificationIdx ℤ = P.ramificationIdx (𝓞 F) := by
+    rw [ramificationIdx_tower Q P, eQ, one_mul]
+  let H := inertia Gal(L/ℚ) P
+  let J := F.fixingSubgroup
+  have cards : Nat.card (H.subgroupOf J) = Nat.card H := by
+    change Nat.card ((inertia Gal(L/ℚ) P).subgroupOf F.fixingSubgroup) = Nat.card (inertia Gal(L/ℚ) P)
+    rw [subgroupOf_inertia, card_inertia_eq_ramificationIdxIn Q,
+      card_inertia_eq_ramificationIdxIn (G := Gal(L/ℚ)) p,
+      ramificationIdxIn_eq_ramificationIdx Q P Gal(L/F),
+      ramificationIdxIn_eq_ramificationIdx p P Gal(L/ℚ), eP]
+  let V := H ⊓ J
+  have countV : Nat.card V = Nat.card H := by
+    rw [← cards]
+    exact Nat.card_congr ((Subgroup.subgroupOfEquivOfLe (inf_le_right : V ≤ J)).symm.toEquiv.trans
+      (MulEquiv.subgroupCongr (Subgroup.inf_subgroupOf_right H J)).toEquiv)
+  have equal : V = H := by
+    apply SetLike.coe_injective
+    apply Set.eq_of_subset_of_ncard_le (show (V : Set (L ≃ₐ[ℚ] L)) ⊆ H from inf_le_left)
+    have countSet (S : Subgroup (L ≃ₐ[ℚ] L)) :
+        (S : Set (L ≃ₐ[ℚ] L)).ncard = Nat.card S := by
+      rw [← Nat.card_coe_set_eq]
+      exact Nat.card_congr
+        ⟨fun ⟨g, h⟩ => ⟨g, h⟩, fun ⟨g, h⟩ => ⟨g, h⟩, fun _ => rfl, fun _ => rfl⟩
+    rw [countSet, countSet]
+    exact Nat.le_of_eq countV.symm
+  change H ≤ J
+  exact equal ▸ (inf_le_right : V ≤ J)
+
+open NumberField IntermediateField in
+/-- A prime unramified in both generating fields is unramified in their compositum. -/
+lemma isUnramifiedIn_sup {L : Type*} [Field L] [NumberField L] [IsGalois ℚ L]
+    (K F : IntermediateField ℚ L) {p : Ideal ℤ} (hp : p ≠ ⊥)
+    (hK : Algebra.IsUnramifiedIn (𝓞 K) p) (hF : Algebra.IsUnramifiedIn (𝓞 F) p) :
+    Algebra.IsUnramifiedIn (𝓞 ↥(K ⊔ F)) p := by
+  refine Algebra.isUnramifiedIn_iff_forall_ramificationIdx_eq_one.mpr fun Q _ qOver ↦ ?_
+  let E := K ⊔ F
+  have pPrime : p.IsPrime := Q.isPrime_of_liesOver p
+  have pMax : p.IsMaximal := Ideal.IsPrime.isMaximal pPrime hp
+  have qMax : Q.IsMaximal :=
+    Ideal.IsPrime.isMaximal inferInstance (ne_bot_of_liesOver_of_ne_bot hp Q)
+  obtain ⟨P, pMax', pOver⟩ := exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) Q
+  have over : P.LiesOver p := LiesOver.trans P Q p
+  let H := inertia Gal(L/ℚ) P
+  have leFix : H ≤ E.fixingSubgroup := by
+    change H ≤ (K ⊔ F).fixingSubgroup
+    rw [fixingSubgroup_sup]
+    exact le_inf (kw_inertia_le_fixing K P hK) (kw_inertia_le_fixing F P hF)
+  have hCard : Nat.card (H.subgroupOf E.fixingSubgroup) = Nat.card H :=
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe leFix).toEquiv
+  change Q.ramificationIdx ℤ = 1
+  change Nat.card ((inertia Gal(L/ℚ) P).subgroupOf E.fixingSubgroup) =
+    Nat.card (inertia Gal(L/ℚ) P) at hCard
+  rw [subgroupOf_inertia, card_inertia_eq_ramificationIdxIn Q,
+    card_inertia_eq_ramificationIdxIn (G := Gal(L/ℚ)) p,
+    ramificationIdxIn_eq_ramificationIdx Q P Gal(L/E),
+    ramificationIdxIn_eq_ramificationIdx p P Gal(L/ℚ)] at hCard
+  have tower : P.ramificationIdx ℤ = Q.ramificationIdx ℤ * P.ramificationIdx (𝓞 E) :=
+    ramificationIdx_tower Q P
+  rw [tower] at hCard
+  have ep : 0 < P.ramificationIdx (𝓞 E) := P.ramificationIdx_pos _
+  exact Nat.eq_of_mul_eq_mul_right ep (hCard.symm.trans (one_mul _).symm)

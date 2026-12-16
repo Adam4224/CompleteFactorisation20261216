@@ -1,0 +1,11 @@
+.build/
+.lake/
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.log
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.synctex.gz

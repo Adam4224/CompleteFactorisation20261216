@@ -1,0 +1,319 @@
+\section{Transition bound for one trial}\label{sec:prices}
+We prove that the successes counted above occur soon enough. Write
+\[
+ P_k=A+c_u+3\zeta+4\delta_u\epsilon^3,\qquad
+ F_k(N)=U(P_k+\epsilon/2).
+\]
+The distinction between \(P_k\), an upper rate, and \(F_k(N)\), an
+integer cutoff, gives room for implementation costs. Use a fixed
+finite number of stacks as a programming convention. The top of a
+stack is a tape head. A simultaneous stack instruction costs two
+physical transitions, as described in Appendix~\ref{sec:tapes}.
+
+\begin{proposition}[On-time success]\label{prop:ontime}
+For each fixed \(k\ge15\) and all sufficiently large composite \(N\),
+the branch appropriate to \(N\) has the following property. On every
+sufficiently long finite comparison word on which its arithmetic trial
+wins, the branch producer reaches its terminal state within
+\(F_k(N)\) stack instructions, using a prefix of that word. At
+termination its output contains a proper divisor in the prescribed
+\(n_b\)-bit format. A different proper divisor returned earlier in
+this format also suffices. The program is the same for every \(k,N\).
+\end{proposition}
+
+\begin{proof}
+Call \(N\) admissible if it is odd, coprime to six, rough through
+\(Y_0\) and not a perfect power. A composite admissible integer has
+the decomposition required in Section~\ref{ar:relations}. We treat the
+other inputs first.
+
+\paragraph{Preliminary branch.}
+Check powers by bounded integer root searches. For a small prime
+factor use the calculation in Lemma~\ref{ar:extract} through \(Y_0\).
+For a split it suffices to stop at the first proper divisor obtained
+by that procedure on \(N\), without building its entire factor tree.
+Indeed, if a power or an initial trial division succeeds the assertion
+holds at once. Otherwise the first division of the root in a successful
+tree is itself a checked split.
+
+On inadmissible composites a perfect
+power or a prime factor at most \(Y_0\) exists for large \(N\).
+The extraction guarantee with \(L_c=n_b\) (see
+Appendix~\ref{ar:confidence}) therefore gives a success probability of at least \(3/4\).
+
+A packet for one curve
+trial is eight words of \(n_b\) bits, read in order. Each step of
+the trial uses short coordinates and counters. The total time has
+rate at most \(2.001/\sqrt{3x}<1.364\), since
+\[
+ \sqrt{\log Y_0\log\log Y_0}/H \ \longrightarrow\ 1/\sqrt{3x}.
+\]
+Here the exponential work is a count of local steps. Simulating the
+whole calculation by scanning an ever larger addressed memory on
+every step would not give this estimate.
+
+\paragraph{Main branch.}
+On a winning history we must count costs accrued before discarded
+rows as well as on the retained rows. For the corresponding division of the
+bit costs see \cite[Section~H.1]{keybreak3}. We also count the
+movement needed to read, store and recover the data on tapes. The assignment of tape passes to the respective sums is
+given in Appendices~\ref{sec:linear} and~\ref{sec:tapes}.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.59\linewidth}l@{}}
+\toprule
+Part of the computation & Upper rate or budget\\
+\midrule
+Field setup and bounded local arithmetic per call & \(0\)\\
+Drawing probes and retaining their exact prefix & \(2A\)\\
+Building the table of prime and root pairs & \(3A/2\)\\
+Raw private draws, excluding screens and launches & \(A+\zeta/4+S_5\)\\
+Five screens and main descent launches & \(1.9221\)\\
+Auxiliary descents, including retries & \(P_k\)\\
+Ordering and packing the rows, sparse trial, root recovery & \(2A\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Cost of the five screens.}
+Write \(s=1077/6875\). Use one
+common raw allowance and six visit counters
+\[
+ R_c-1=U(A+\zeta/4+5s),\qquad
+ C_j=U(A+\zeta/2+(6-j)s),\qquad 1\le j\le6 .
+\]
+Here \(R_c\) includes the shared class. Counter \(C_6\) is for
+launches. We use the two-stage test of
+\cite[Section~E.2]{keybreak3}, with the extraction guarantees of
+Lemma~\ref{ar:extract}. A screen first uses the genus-two procedure through
+\(\min(B_A,y_j)\), then the elliptic procedure on the residual
+through \(y_j\). The first cutoff has logarithm \(O(H)\), hence
+its recognition cost has rate zero. The second contributes at most
+\(1.415t_j/\sqrt{3x}<.1607j\). The cost of all visits to screen
+\(j\) thus has rate at most
+\[
+ A+\zeta/2+(6-j)s+.1607j.
+\]
+The last two terms increase with \(j\), reaching less than \(.9602\)
+at \(j=5\). The raw allowance contributes less still.
+These are caps, so the estimate holds even on a late success after
+many unproductive calls.
+
+\emph{Cost of one main descent.}
+Let \(u=\alpha_{\rm box}/(61/50)\) as in Appendix~\ref{sec:schedule}.
+In a high box the first child has the largest cutoff. The rate of
+one algebraic test is at most \(1.415\sqrt{u/(3x)}<.61728\).
+In a low box recognition has rate zero. The counter bounds of
+Appendix~\ref{sec:schedule} therefore give
+\begin{align*}
+ \text{high, algebraic tests}\quad
+   &\delta(61/150+\zeta)+.61728 < .9605,\\
+ \text{high, raw draws}\quad
+   &\delta(61/150+2\zeta)+\max(s_I,s_T)<.9605,\\
+ \text{low, larger counter}\quad
+   &\delta(69/60+2\zeta)+1/(3\delta R)<.9605 .
+\end{align*}
+
+The candidate counter, branch degree and number of prime factors
+per tested value are polynomial in \(n_b\). With \(O(\log D)\)
+levels they multiply the cost by at most
+\(\exp(O_k((\log n_b)^2))\), of rate zero. The bound covers the
+failed children since each such call is attached to one of the
+charged candidate visits. Multiplication by \(C_6\) and the at
+most \(n_b\) prime requests per launch gives a total rate below
+\(1.9221\).
+
+\emph{Cost of the auxiliary searches.}
+Each retained private record has length of rate zero by the same
+tree bound. There are at most \(16d_{\rm col}\) such records, so
+the total number of distinct rational correction primes requested
+is of rate at most \(A\). In particular we never scan all integers
+up to \(B_R\).
+
+In an auxiliary box both search allowances have rate
+\(c_u\) and the numerical test has rate zero. The auxiliary depth
+depends only on \(k\). Trying fields in order, even across the
+entire pool, adds a factor of at most \(n_b\) per prime. This gives
+the rate \(A+c_u\) before the reserves included in \(P_k\).
+
+\emph{Storage and retrieval.}
+The probe
+transcript is converted to a short table before the private draws.
+The solver processes the archive in batches using stable
+partitioning \cite[Appendix~B.1]{tal} and sorting by source and
+destination \cite[Sections 3.2--3.3]{bender}. A product
+of many field elements is built with the long operand on a stream
+and a short new multiplier. These arrangements give respectively
+the probe, sparse and reconstruction bounds above.
+
+The full
+composition, with local polynomial factors, fits a rate strictly
+below \(P_k+\epsilon/8\). Indeed \(2A\le P_k\) and
+\(1.9221<2A\). The gap to \(P_k+\epsilon/2\) absorbs rounding and
+the change from rates to an integer allowance.
+
+In both branches the comparison word can be chosen long enough
+before seeing any coins. For fixed \(k,N\) each finite reader has
+a depth bound, the private loop has a finite cap, and the possible
+positive cofactors and requests within the bounds form finite sets.
+Take the maxima at the local calls and add the bounds along the
+allowed visits. The machine only reads the bits it requests. Each
+successful block preserves the suffix for the following block, so
+the resulting trace uses a prefix of the original word. This proves
+the proposition.
+\end{proof}
+
+\section{A single machine for every input}\label{sec:uniform}
+Proposition~\ref{prop:ontime} bounds the time on successful
+comparison words. We first limit the time on failures, then show how
+one machine can use the whole family of schedules.
+
+\subsection{A stopped trial}
+Preserve the input. On admission, form a unary countdown from the
+binary word for \(F_k(N)\), run one of the two programs for that
+many stack ticks, and pad early returns by idle ticks. Each work
+stack grows by at most one symbol per tick. A parallel clearing
+pass therefore costs at most the initial length plus the allotted
+ticks, up to fixed control overhead.
+
+The candidate is kept apart.
+Trim it to the specified format and independently check
+\(1<d<N\) and \(d\mid N\) against the saved input. A missing,
+malformed or invalid answer cannot cause a false split. These
+operations cost at most a polynomial in \(n_b+\ell(F_k(N))\)
+times \(1+F_k(N)\), including the time to erase temporary tapes.
+
+The \(L\)-bit prefix of a fair stream is uniform on \(2^L\) words.
+Choose \(L\) large enough for both the probability bound and
+Proposition~\ref{prop:ontime}. Every cylinder above a winning
+comparison word gives a successful stopped run. By the fresh bit
+choosing the branch, the conditional probability of success given
+admission is therefore at least
+\[
+ x_k(N)=\frac12
+ \begin{cases}
+ 41013/(524288K_N)& N\ \text{admissible},\\
+ 3/4&\text{otherwise}
+ \end{cases}
+\]
+for all sufficiently large composite \(N\). The algorithm does
+not test admissibility. Lemma~\ref{ar:private} implies
+\(1/x_k(N)\le\exp(\epsilon H)\) eventually for this fixed \(k\).
+
+\subsection{Admission and renewal}
+The machine tests primality using the deterministic bounded
+Euler--Jacobi criterion under the analytic hypotheses
+\cite{solovayStrassen,miller,bach90}. A prime returns as a leaf.
+For a composite, choose \(k\) uniformly using \(m_b\) fresh bits.
+
+At \(k=0\) generate a candidate with \(n_b\) fresh bits and check it.
+Every composite has a proper divisor representable that way, so
+this gives strictly positive success probability on every input,
+including those below every useful threshold.
+
+This fallback draws
+with replacement. For \(N=pq\) with distinct primes \(p,q\),
+its only successful guesses are \(p\) and \(q\). Used alone it
+would take \(2^{n_b-1}\) guesses on average. The scheduler can
+select positive indices even on small inputs.
+
+For \(k>0\) the clock prepares \(F_k(N)\) in binary and
+a packed word containing \(k\) and \(G_k(N)=U(P_k+\epsilon/4)\).
+The packed word has \(2\ell(k)+\ell(G_k(N))+2\) bits. The opening
+routine reads \(k\) up to the separator. We charge the construction
+and transport of the entire word. Only \(F_k(N)\) sets the
+deadline and the admission probability.
+
+Draw exactly
+\(a_k=\ell(F_k(N))\) new bits. Admit the trial only when all are
+zero. The test takes polynomial time for every index. Indeed
+\(2^{m_b}\le2n_b\), the numerator and denominator of each schedule
+parameter have polynomial bit length throughout the range, and
+\(a_k\) is polynomial in \(n_b\).
+
+In particular the long unary
+countdown is only produced on admission. Conditional on \(k\), the
+additional work occurs with probability \(2^{-a_k}\) and is
+bounded by \(2^{a_k}\) times a fixed polynomial. The expected cost of one
+attempt, averaged over the indices, is thus polynomial in \(n_b\).
+
+Let \(q_N\) be its success probability. For any fixed \(k\ge15\),
+eventually this index is in range and
+\[
+ q_N\ \ge\ 2^{-m_b}2^{-a_k}x_k(N).
+\]
+The end of an unsuccessful attempt is determined by the finite
+prefix consumed so far. Conditional on each such stopped history
+the unread suffix has the original product law. One can prove this
+by partitioning according to the stop time, consumed length and
+prefix, applying the cylinder identity on each part and summing.
+Consequently the probability of reaching attempt \(i+1\) is
+\((1-q_N)^i\).
+
+Let \(B(N)\) bound the mean cost of one attempt, including the
+reset on failure and the transfer of control on success. Each
+attempt has that same upper bound conditional on reaching it.
+Consequently
+\[
+ \E T_{\rm retry}(N)
+ \le \sum_{i\ge0}(1-q_N)^i B(N)=\frac{B(N)}{q_N}
+ \le \frac{2^{m_b+a_k} B(N)}{x_k(N)} .
+\]
+The duration and outcome of a single attempt may be dependent.
+
+Since \(2^{a_k}\le2F_k(N)\), for each fixed \(k\ge15\) the
+expected work of a node, including all its restarts, satisfies
+\[
+ \E T_{\rm node}(N)
+ \ \le\ \operatorname{poly}(n_b)F_k(N)\exp(\epsilon H(N))
+\]
+eventually. For smaller inputs the mean is still finite by the
+zero-index branch. A null set of infinite retries is allowed.
+
+\subsection{From splits to prime output}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On a verified split the controller computes the quotient and
+processes both children depth first. A prime contributes one output
+record. Each split is exact, each child is strictly smaller than the
+parent, and the product of all pending and returned factors remains
+\(N\). If the completed traversal has \(r\) leaves,
+counted with multiplicity, each leaf contributes a factor of at
+least two. Every internal node has exactly two children. Hence
+\[
+ 2^r\le N,\qquad
+ \#\{\text{nodes}\}=2r-1\le 2\log_2 N-1.
+\]
+
+The arithmetic and tape cost of keeping the pending binary
+integers, reversing records and joining the output is polynomial
+in \(n_b\). Freshness at stopping times applies also at entry to a
+child. Induction on the input gives almost-sure termination and
+finiteness of the expected time.
+
+For the growth estimate fix \(k\) first. Given \(\nu>0\), the
+node estimate and \(\log F_k/H\to P_k+\epsilon/2\) give an eventual
+bound of \(\exp((P_k+3\epsilon/2+\nu)H)\). Take a maximum over
+the finitely many smaller inputs. Since \(H\) is eventually
+increasing, the larger of this constant and the displayed bound
+at \(N\) bounds the conditional mean of every reached node.
+
+Sum over the possible node visits. Polynomial factors disappear
+after division of the logarithm by \(H\). Letting \(\nu\) decrease
+to zero proves
+\[
+ \limsup_{N\to\infty}\frac{\log\E T_N}{H(N)}
+ \le P_k+3\epsilon/2 .
+\]
+The machine on the left has not changed with \(k\). Now
+\(A\to b_*,\ \epsilon\to0\), so the right side tends to
+\(2b_*=(64/9)^{1/3}\). Choosing \(k\) and then the input threshold
+also gives the claimed bound with arbitrary positive slack.
+
+All halts are sound. For instance, if any finite run returned an
+incorrect list, then all extensions of the bits read before its
+first halt would have that same incorrect result. This is a
+positive-probability cylinder, contradicting almost-sure correctness.
+At least one transition is necessary to return a nonempty answer.
+Restricting the eventual estimate to composites gives the stated
+corollary.
+\end{proof}

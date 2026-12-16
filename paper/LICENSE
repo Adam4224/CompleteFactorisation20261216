@@ -1,0 +1,13 @@
+Complete Integer Factorisation at the Heuristic Number Field Sieve Constant L_N[1/3, (64/9)^(1/3)]
+An extension of KeyBreak's multilevel descent with a Lean 4 formalisation
+Copyright (c) 2026 Adam Brown
+
+The original text, mathematical exposition and typesetting sources of this
+paper are licensed under the Creative Commons Attribution 4.0 International
+licence (CC BY 4.0).
+
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Please credit Adam Brown, give the title and version, link to the licence
+and indicate changes. Third-party works cited retain their respective terms.

@@ -1,0 +1,18 @@
+\reader{Reading the proof}
+For each public norm \(a_i\)
+the sampler knows \(h_i\) such that \(a_i=m h_i^2\bmod N\), with the
+same \(m\) throughout the trial. If public linear algebra selects
+\(2j\) indices and supplies a square root of their product, the sampler
+knows another root, \(m^j\prod h_i\). The public choice must leave
+uncertainty about the relative signs of those roots. That is the
+purpose of Lemma~\ref{ar:switch}.
+
+The trial samples many more norms than it retains. Running a
+complete descent on each one would exceed the target bound. The five screens in Section~\ref{ar:relations}
+give progressively smaller populations. We bound the total cost of the survivors in Section~\ref{sec:prices}.
+
+For a first reading, take the candidate counts and tape
+bounds in the appendices as lemmas. Sections~\ref{sec:prices}
+and~\ref{sec:uniform} then give the transition bound. The appendices
+separate the probability estimates from the question of how far each
+tape head actually moves.

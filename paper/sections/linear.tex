@@ -1,0 +1,259 @@
+\section{From a marked row to a modular square root}\label{sec:linear}
+The pivot rows are independent on the high rational columns.
+Every nonzero dependence therefore contains a private row.
+Section~\ref{ar:descent} bounds the probability that a uniformly
+marked private row can occur in such a dependence. We now fix a
+feasible mark, construct a dependence containing it and recover
+the modular square root.
+
+\subsection{A sparse dependence containing the mark}
+Let \(M\) be the total number of rows after adjoining the pivots,
+\(C_0\) the number of used columns, and \(S\) the number of
+incidences in the binary matrix \(B\). Let \(l\) read the marked
+coordinate. Suppose \(l\) is nonzero on \(\ker B^t\). A uniform private
+mark need not have this property. Section~\ref{ar:descent} bounds
+the probability that it does, and the solver checks the returned
+vector in all cases. We use the following version of the
+Wiedemann method \cite{wiedemann}, adapted to a marked
+coordinate as in \cite[Lemma~G.9]{keybreak2} and
+\cite[Section~F.2]{keybreak3}.
+
+\begin{lemma}\label{lem:sparse}
+Given such a mark, one trial returns a binary vector in \(\ker B^t\)
+with marked bit one except with probability at most \(1/(16M)\).
+The number of physical transitions is at most
+\[
+ O\big((M^2+M(S+C_0)+1)\operatorname{poly}(\log(2+M+C_0+S))\big)
+\]
+for the sparse computation on the prepared occurrence list.
+\end{lemma}
+\begin{proof}
+\emph{Random preconditioning.}
+Take a field of characteristic two of size \(Q'=2^j\) with
+\(j=\lceil\log_2(64M^2)\rceil\). The controller enumerates the
+low \(j\) coefficients of monic degree-\(j\) polynomials in binary
+order. For a candidate \(f\) it checks
+\[
+ \gcd(f,X^{2^i}-X)=1,\qquad 1\le i\le\lfloor j/2\rfloor .
+\]
+Every reducible candidate has an irreducible factor of degree
+\(i\le j/2\). Such a factor divides \(X^{2^i}-X\)
+\cite{gathenPanario}.
+This finds an irreducible polynomial in fewer than \(128M^2\)
+tests of polynomial cost in \(j\). The basis consists of powers
+of the residue class of the indeterminate.
+
+Draw independent uniform diagonal entries for matrices \(D_1,D_2\)
+of orders \(M,C_0\), then a column \(v\) and a row \(u\) of length
+\(M\). Thus the random packet after the mark has exactly
+\((3M+C_0)j\) bits. Define \(T=D_1BD_2B^t\).
+
+In the proof factor \(B=B_1B_2\) through a space of dimension
+\(r=\operatorname{rank}B\), with both factors of rank \(r\).
+Each of \(B_1^tD_1B_1\) and \(B_2D_2B_2^t\) is invertible except
+with probability at most \(r/Q'\). Indeed, putting ones on the
+indices of an invertible minor and zeros elsewhere gives a diagonal
+direction with nonsingular image. Adding a scalar multiple of this
+direction to any diagonal gives a determinant polynomial of degree
+\(r\) with nonzero leading term. A uniform shift preserves uniformity,
+so root counting gives the bound \cite{schwartz}.
+
+\emph{Projection onto the kernel.}
+On joint success \(\ker T=\ker B^t\) and
+\(\operatorname{im}T=\operatorname{im}(D_1B_1)\) are complementary.
+The assertion follows by applying \(B_1^t\) to the latter space.
+It also holds for rank zero. Denote the projection onto the kernel
+by \(\pi\). Then \(l(\pi v)\ne0\) except with probability \(1/Q'\).
+On this event the minimal polynomial of the vector under \(T\) is
+\(p_*(X)=Xq(X)\) with \(q(0)\ne0\), and
+\(q(T)v=q(0)\pi v\).
+
+\emph{Detecting the full recurrence.}
+Observe \(s_i=uT^iv\), \(0\le i<2M\). If \(m=\deg p_*\), the
+\(m\)-by-\(m\) Hankel matrix \((s_{i+j})_{0\le i,j<m}\) is
+nonsingular except with probability at most \(m/Q'\). Indeed one
+can choose a row taking values \(0,\ldots,0,1\) on the first
+\(m\) independent Krylov vectors. The resulting matrix has an
+antidiagonal of ones with zeros before it. The preceding
+random-shift argument applies again. In particular a recurrence
+of degree less than \(m\) is then impossible.
+
+\emph{Euclidean recovery.}
+To recover the forward recurrence, including its factor \(X\),
+put \(P=\sum_{i<2M}s_iX^{2M-1-i}\). We have
+\(p_*P=a_*X^{2M}+s\) with \(\deg s<m\).
+Apply Euclidean division to \(X^{2M},P\) and stop at the first
+remainder \(r'=bP-aX^{2M}\) of degree below \(M\), including zero.
+The successive coefficient rows are unimodular, so \((a,b)=1\).
+The degree of \(b\) equals \(2M\) minus the preceding remainder
+degree, by induction on the updates. Thus \(\deg b\le M\).
+
+Eliminating \(P\) gives
+\[
+ b s-p_*r'=(p_*a-ba_*)X^{2M}.
+\]
+The degree of the left side is less than \(2M\), whence \(b\mid p_*\).
+If \(\deg b<m\), the coefficients of \(bP\) at
+\(X^{2M-1-i}\), \(0\le i<m\), place the nonzero coefficient
+vector of \(b\) in the Hankel kernel. Therefore the monic
+normalisation of \(b\) is \(p_*\). Compare the shift-register
+formulation in \cite{massey}.
+
+\emph{Verification.}
+Evaluate \(q(T)v\) by a second pass, check the kernel and mark,
+and take a binary component with marked bit one. Since \(B\)
+is binary, taking the component commutes with \(B^t\). The
+candidate is checked directly. The total failure probability
+is at most \((2r+1+m)/Q'\le1/(16M)\).
+
+\emph{Tape cost of a matrix product.}
+Sort the incidences in both directions. Use a stable
+binary partition for each key bit starting at the least significant
+end \cite{tal}. After \(i\) passes the records are ordered modulo
+\(2^i\), with the original order on ties. This follows by induction
+on the new leading bit.
+
+To multiply, merge against the indexed input
+vector, repeat its current value for repeated requests, sort the
+contributions by destination and fold by XOR \cite{bender}.
+A template inserts zeros at missing destinations. A reverse scan
+accounts for the order of a right fold and preserves the templates.
+
+For key width \(w\) with \(M,C_0\le2^w\), a vector record has
+\(w+j+3\) cells and a support record \(2w+3\). With the markers
+for the current bit, separators and end, one stable sorting pass
+uses at most \(3L+3\) stack ticks on \(L\) cells. The seven-tape
+product including restoration therefore uses at most
+\[
+ 80(S+M+C_0+1)(w+j+3)^2
+\]
+physical transitions.
+Multiplication by a diagonal entry uses the binary masks for the
+images of the basis vectors. Their construction and reuse require
+only polynomial work in \(j\) per entry.
+
+\emph{Total cost.}
+There are \(O(M)\) products. In the Euclidean stage the sum of the
+quotient degrees telescopes. Even counting one extra coefficient
+per quotient gives \(O(M)\) coefficient sweeps in total. Each sweep
+touches \(O(M)\) coefficients, including the update of the second
+coefficient row, and each coefficient operation has polynomial
+cost in \(j\). This proves the claimed time including reversal,
+division, replay and verification.
+\end{proof}
+
+\subsection{Clearing the order denominators}
+We follow the denominator clearing in the public square certificate
+\cite[Sections G.5--G.6]{keybreak2}. For algebraic square roots in
+the number field sieve see also \cite{thome}.
+
+Work in one selected field and write \(a=a_f,\ d=d_f\),
+\(\beta=a\alpha_f\), \(g(X)=a^{d-1}f(X/a)\). The polynomial
+\(g\) is monic integral. Expand all multiplicities, and for an
+occurrence \(u_i-v_i\alpha_f\) write \(z_i=au_i-v_i\beta\).
+If \(P_+,P_-\) denote the products of the positive and negative
+integral occurrences and \(n_+,n_-\) their lengths, put
+\[
+ U=P_+ a^{n_-},\qquad V=P_-a^{n_+}.
+\]
+Then the desired field value is \(U/V\), and
+\(UV=\prod_i a z_i\) has the same square class. In particular
+signs on occurrences do not affect the parity calculation.
+
+At a good prime, simplicity of the specified slope can be checked
+directly. For \(t=v_i\beta,\ x=au_i\) put
+\(h(X)=v_i^d g(X/v_i)\). Then
+\[
+ h(x)=(x-t)(h'(t)+(x-t)c)=a^{d-1}F(u_i,v_i)
+\]
+for integral \(c\). At any matching prime ideal the parenthesis
+is a unit because \(v_i\) and \(g'(\beta)\) are units there.
+This gives the valuation used by the column for that slope.
+Nonmatching primes contribute zero. The column conditions and
+Appendix~\ref{ar:probes} make \(UV\) a square in the field.
+
+Let \(w^2=UV\). It is essential to clear a possible index in
+\(\Z[\beta]\). The element \(w\) is integral, and for any integral
+\(\gamma\) the polynomial
+\[
+ \sum_\sigma\sigma(\gamma)\prod_{\tau\ne\sigma}(X-\tau(\beta))
+\]
+has integral coefficients fixed by the Galois group of the normal
+closure, hence coefficients in \(\Z\).
+
+Evaluation at \(\beta\)
+gives \(g'(\beta)\gamma\). In particular, in \(O=\Z[X]/(g)\)
+there is a representative \(p\) with
+\[
+ p^2=(g')^2 Z_0=:\Gamma,\qquad Z_0=UV\bmod g.
+\]
+At \(m_0=a m_f\bmod N\) it follows that
+\(p(m_0)/(g'(m_0)V(m_0))\) is a square root of the evaluated
+ratio. Check the polynomial root and both denominators. A proper
+gcd is a split. An invalid answer is rejected.
+
+\subsection{Recovering the root with bounded precision}
+We use conjugate interpolation to bound the coefficients
+\cite[Lemma~G.5]{keybreak2}. The algorithm itself recovers the
+coefficients by lifting modulo powers of two.
+
+Put \(R_0=1+\sum_{j<d}|g_j|\), \(M_0=\sum_{j<d}|(Z_0)_j|\) and
+\(B_h=d(1+M_0R_0^d)(1+R_0)^d\). Each root \(t\) of \(g\) has
+\(|t|\le R_0\), and \( |p(t)/g'(t)|^2=|Z_0(t)|\).
+Interpolation in the distinct roots gives
+\[
+ p(X)=\sum_{g(t)=0}\frac{p(t)}{g'(t)}
+                 \prod_{\substack{g(t')=0\\t'\ne t}}(X-t').
+\]
+Thus \(B_h\) bounds every coordinate of the reduced representative,
+without a loss for small distances between conjugates.
+
+The reduction of \(g\) modulo two is irreducible and separable.
+Every \(z_i\) has nonzero reduction by primitivity, oddness of
+\(a\) and \(d>1\), hence \(\Gamma\) is a unit modulo two.
+Enumerate the \(8^d\) triples \(w_0,y,b\) of binary coordinate
+vectors. Require \(\Gamma-w_0^2\in4O\), then put
+\(c=(\Gamma-w_0^2)/4\) and test
+\[
+ y^2+w_0y=c\bmod 2O,\qquad w_0 b=1\bmod 2O.
+\]
+The reductions of \(p\), \((p-w_0)/2\) and the inverse of \(w_0\)
+give one such triple.
+
+Starting at \(q=2\), replace the two variables
+by the centred representatives
+\[
+ y'=y+b(c-y^2-w_0y),\qquad
+ b'=b\bigl(2-(w_0+2y')b\bigr)\pmod {q^2O}
+\]
+and square \(q\). For \(v=(p-w_0)/2\) the two identities
+\begin{align*}
+ c-y^2-w_0y &=(v-y)(v+y+w_0),\\
+ 1-(w_0+2y')b'&\equiv(1-(w_0+2y')b)^2\pmod{q^2O}
+\end{align*}
+propagate the root and inverse conditions. Doubling the precision
+until \(q>2(B_h+1)\) suffices.
+
+Centre and verify the square of \(w_0+2y\)
+in the integral order. A valid starting triple recovers the exact
+root. Multiplication by the rational square root, obtained by
+halving the even signed exponents and doing modular powering,
+completes the public reconstruction.
+
+If \(L\) bounds the number of selected occurrences, the coefficient
+bit lengths are \(O((L+1)\operatorname{poly}(n_b))\). Indeed each
+additional factor has polynomial bit size and reduction uses a
+degree-\(d\) monic polynomial of polynomial height in bits.
+Multiplying a long coefficient by each new short coefficient costs
+linear time in its current length times a polynomial in the short
+length, using shifted additions. Summing over the growing product
+gives \(O((L+1)^2\operatorname{poly}(n_b))\).
+
+A quadratic cost
+in the long length at every multiplication would instead give a
+cubic bound. The final products, divisions and precision doublings
+are quadratic in the largest bit length up to polynomial factors.
+The number of doublings is \(O(\log(2+\ell(B_h)))\) and
+\(\log(8^d)=o(H)\). Since \(L\) has rate at most \(A\) and
+there are at most \(n_b+1\) fields, the full cost has rate
+at most \(2A\).

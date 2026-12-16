@@ -1,0 +1,1094 @@
+\section{One public norm and a private square root}\label{ar:relations}
+
+Fix the schedule index \(k\ge15\). In the main argument \(N\) is odd,
+has at least two distinct prime factors and is \emph{rough}, meaning
+that no prime through \(Y_0\) divides it. In particular \(3\nmid N\)
+for large \(N\). The analysis may choose \(N=uv\) with \(u,v>2\) and
+\(\gcd(u,3v)=1\), for example by taking the full power of one prime
+for \(u\). This choice will define a permutation of random inputs.
+The algorithm has no access to it.
+
+\subsection{The class experiment}
+
+Put \(\theta^2=-3N\), \(\mathcal O=\mathbb Z[\theta]\) and
+\(\mathcal C=\operatorname{Pic}(\mathcal O)\), using invertible ideals.
+We use the correspondence with primitive positive definite forms of
+discriminant \(-12N\) as in the class group method
+\cite{schnorrLenstra,lp92}. For the correspondence see
+\cite[Theorem~7.7]{cox}. We use the conjugate of Cox's ideal,
+so that the middle coefficient \(2r\) gives the generator
+\(r+\theta\). Denote an ideal index by \(\mathrm N\).
+In each class take the reduced representative \((a,r+\theta)\)
+with form \((a,2r,c)\), \(ac=r^2+3N\), \(|2r|\le a\le c\),
+taking a nonnegative middle coefficient at either equality.
+In particular \(a\le2\sqrt N\).
+
+The product with the conjugate is
+\(a\mathcal O\). Indeed, after division by \(a\) the generators include
+\(a,r+\theta,r-\theta,c\), which generate the unit ideal by
+primitivity. Removing integer content extends this identity to all
+integral invertible ideals.
+
+We first analyse an idealised experiment on finite sets. In it
+\(I\) is a shared uniform class, and \(T_i\) are independent uniform
+classes, one per raw slot, independent also of \(I\). We use the same
+letters for their canonical representatives, and put \(m=\mathrm N I\).
+The bounded bit sampler below compares masses with this experiment. For each slot reduce
+\[
+ J_i=(\gamma_i) I T_i^2,\qquad a_i=\mathrm N J_i.
+\]
+The public search sees \(J_i\) and uses just \(a_i\) for the relation.
+The private calculation keeps
+\[
+ h_i=\operatorname{ev}(\gamma_i)\mathrm N T_i,\qquad
+ a_i\equiv m h_i^2\pmod N.                                      \tag{1}\label{ar:h}
+\]
+Here evaluation sends \(\theta\) to zero modulo \(N\), hence agrees
+on conjugates. For \(L=IT_i^2\) the containment
+\(\gamma_i\mathrm N(L)\mathcal O=J_i\overline L\subseteq\mathcal O\)
+supplies a denominator. Taking norms proves \eqref{ar:h}.
+
+The machine checks the norm gcds first. A nonunit reduced norm
+already gives a proper factor for \(N>4\).
+
+For polynomial-time reduction and composition of forms see
+\cite{lagariasForms}. We also need the multiplier of the reduction. Each unimodular
+change of basis records the new first basis vector \(z\), and
+multiplication by \(\bar z/\mathrm N(L)\) normalises its first
+generator to \(\mathrm N(z)/\mathrm N(L)\). Integer contents are
+accounted for separately. These operations involve only quadratic
+lattices of polynomial bit size.
+
+KeyBreak II \cite[Theorem~G.10]{keybreak2} conditions on a published
+square of a uniform unit. Here the published object is a reduced
+ideal, and all the slots share \(I\). We prove the required
+conditional probability by changing a single \(T_i\).
+
+\begin{lemma}[Private switch]\label{ar:switch}
+Suppose the public procedure, from the endpoints and independent
+coins, chooses a nonempty even set \(S\) of distinct slots and a unit
+\(w\) with \(w^2=\prod_{i\in S}a_i\bmod N\). On the corresponding
+uniform class fibre the comparison
+\[
+ \gcd\left(N,w-m^{|S|/2}\prod_{i\in S}h_i\right)
+\]
+or an earlier norm gcd gives a proper divisor with probability at least
+\(1/2\).
+\end{lemma}
+\begin{proof}
+Fix the entire public transcript in a virtual execution which continues
+past private gcds. Select one index in \(S\), for instance its
+least element.
+
+\emph{Choice of representative.}
+Every class admits a representative of norm prime
+to \(N\). For a primitive representative as above choose \(j\) avoiding
+the roots of \(aj^2+2rj+c\) modulo each \(p\mid N\), possible by
+primitivity and the Chinese remainder theorem. With \(z=aj+r+\theta\),
+the equivalent integral ideal \((\bar z/a)T\) has this norm.
+Changing unit representatives by a scalar \(\lambda\) changes the
+multiplier by \(\lambda^{-2}\) up to sign and the norm by
+\(\lambda\bar\lambda\), preserving \(h_i\) up to sign.
+
+\emph{Translation in the selected slot.}
+Set
+\[
+ U=(u+\theta,-3v+\theta),\qquad g=u-3v+2\theta .
+\]
+The determinant of the two generators in the basis \(1,\theta\)
+is \(u+3v\). Using \(\theta^2=-3uv\) gives
+\begin{align*}
+ (u+\theta)^2 &= ug,\\
+ (u+\theta)(-3v+\theta)&=\theta g,\\
+ (-3v+\theta)^2&=-3vg.
+\end{align*}
+Since \(\gcd(u,3v)=1\), the three products generate \((g)\).
+Thus \(U^2=(g)\), which also proves invertibility in the order
+being used.
+
+Multiplying \(T_i\) by \(U\) permutes the fibre and fixes every
+reduced endpoint. The multiplier acquires a factor \(1/g\) and
+the norm a factor \(u+3v\). Up to a global sign the private root
+therefore changes by
+\[
+ \frac{u+3v}{u-3v}\equiv
+ \begin{cases}
+ -1\pmod u,\\
+ +1\pmod v .
+ \end{cases}
+\]
+Both numerator and denominator are units modulo \(N\).
+
+\emph{Pairing failures with successes.}
+A failed gcd of two unit roots implies that the roots are equal or
+opposite globally, since an invertible difference annihilates the
+sum. The translate of every failure therefore succeeds. If a real
+execution stops earlier at a proper factor it already succeeds.
+This injection avoids any conditioning on survival of private tests.
+\end{proof}
+
+\subsection{Generating classes without knowing the class number}
+
+Let \(L=\lfloor2\sqrt N\rfloor\), \(b=\lceil\log_2 L\rceil\), and
+\(W(a)=\sum_{d^2\mid a}d\,\tau(a/d^2)\). There are at most \(4W(a)\)
+roots of \(r^2=-3N\bmod a\). At an odd prime power \(p^h\) a zero
+right side has \(p^{\lfloor h/2\rfloor}\) roots, and valuation
+\(2t<h\) gives at most \(2p^t\) by unit lifting. The odd right side
+at 2 gives at most four. These rules also count and unrank roots
+exactly from factored \(a\), by lifting and Chinese remaindering.
+For odd primes we find the initial unit root by the
+Tonelli--Shanks algorithm \cite{tonelli,shanks}.
+
+Choose uniformly a pair \(i,j\ge0\) with \(2i+j\le b\), then integers
+in the rectangle
+\[
+ 2^i\le d<2^{i+1},\quad 2^j\le s<2^{j+1},\quad
+ 1\le t\le2^{b-2i-j},\quad 1\le h\le2^{i+1}.
+\]
+Each rectangle has volume \(2^{b+1}\). Require \(h\le d\) and
+\(a=d^2st\le L\). Exactly \(W(a)\) tuples survive for this \(a\).
+Thin by the number of roots divided by \(4W(a)\), choose one root
+uniformly and keep only canonical primitive forms. Every class now has
+the same mass.
+
+For the factored draws we start Kalai's descending
+chain \cite[pp.~287--289]{kalai} at the interval upper bound \(B\), choosing uniformly
+from \(1\) through the current bound until reaching 1. Retain the
+prime entries. Summing the geometric series of repeated visits at each
+integer \(j\ge2\) gives prime multiplicities with law
+\((1-1/p)p^{-h}\). The product \(a\le B\) thus has mass proportional
+to \(1/a\) before thinning by \(a/B\). Reject outside a requested
+dyadic interval.
+
+There are \(\gg L/\log L\) canonical pairs already from split primes
+between \(\lfloor L/4\rfloor\) and twice that integer, by the
+quadratic character estimate under the stated hypotheses. In particular the
+ideal proposal has acceptance probability at least
+\(1/(448(b+1)^3)\) eventually. We need a relative estimate for
+each class. A small absolute probability of running out of bits
+might otherwise be larger than the event we wish to keep.
+
+\paragraph{Finite sampling limits.}
+Let \(R_c\) count the raw slots plus the shared draw, as specified
+in Section~\ref{sec:prices}. Put
+\[
+ s=2+\ell(R_c)+\ell(19+4b),\quad e=2^{-s},\quad
+ g=1-e,\quad U_0=2^{b+1}.
+\]
+The sampler uses the following finite limits. A block for drawing
+an index is one fresh binary proposal of the appropriate width.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Limit\\
+\midrule
+Visits in a descending chain & \(v=(2\ell(U_0)+s)\,2(2+\ell(U_0))\)\\
+Blocks for an index & \(\ell(v+1)+s\)\\
+Attempts for a factored interval & \(4(s+1)(b+2)^4\)\\
+Trials in the local root routine & \(s\)\\
+Proposals for one class & \(896(s+1)(b+1)^3\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To see how the losses combine, put \(D_b=2^{b+1}\#\{(i,j)\in
+\mathbb N^2:2i+j\le b\}\). The ideal mass for one class is
+\(1/(4D_b)\). We compare the actual mass with it in three steps.
+
+\begin{enumerate}
+\item \emph{Factored intervals.}
+For the descending chain started at \(B\le U_0\), the retained
+mass of a specified \(1\le k'\le B\), before interval rejection, lies
+between \(g^2 c_B/B\) and \(c_B/B\), where
+\(c_B=\prod_{p\le B}(1-1/p)\) over primes.
+
+The expected number of draws to reach one is bounded by
+\(1+\sum_{j=2}^B1/(j-1)\), by summing the mean visits of each
+integer. Markov's inequality, restarted at the current bound after
+each block of \(2(2+\ell(U_0))\) visits, bounds the chance of a
+long chain by \(2^{-2\ell(U_0)-s}\le e c_B/B\).
+Here \(c_B\ge 1/B\) follows by including the composite factors
+in the product. The other loss is at most a fraction \(e\)
+on each retained path, since at most \(v+1\) index calls are
+needed and each has failure at most \(2^{-\ell(v+1)-s}\).
+
+For a requested interval of length \(J\ge B/2\), sum these
+inequalities over the interval and normalise by the success
+probability of one attempt. The elementary bound
+\(c_B\ge (b+2)^{-4}\) for \(B\le2^{b+1}\) suffices for the
+retry count above. For \(B\ge4\), put \(\rho=1/\log B\) and compare the
+reciprocal product with the Euler product at \(1+\rho\).
+The logarithmic difference is at most
+\[
+ \sum_{p\le B}\frac{1-p^{-\rho}}{p-1}
+ \le 2\rho\sum_{p\le B}\frac{\log p}{p}
+ \le 2\rho(\log B+\log 4)\le4.
+\]
+For the penultimate inequality use
+\(\sum_{p\le B}\lfloor B/p\rfloor\log p\le\log(B!)\) and
+\(\sum_{p\le B}\log p\le B\log4\), the latter by the central
+binomial coefficient bound. Hence \(c_B^{-1}\le
+\exp(4)(1+\log B)\le(b+2)^4\) for \(b\ge3\). For smaller \(B\)
+use \(c_B\ge1/B\).
+
+The probability of hitting the requested
+interval in one trial is at least \(g^2c_B/2\). The failure
+probability after all retries is thus at most \(e\). The mass of a specified
+output is between \(g^3/J\) and \(g^{-2}/J\).
+
+\item \emph{Rectangles and roots.}
+Three factored intervals and the two uniform indices for the
+rectangle and the height give factors \(g^{11}\) and \(g^{-6}\)
+around the ideal leading-coefficient mass \(W(a)/D_b\). The local
+root phase contributes at most \(1/(4W(a))\) for a specified
+canonical form and at least \(g^{b+1}(1-3e)^b/(4W(a))\).
+Here there are at most \(b\) prime powers. At each one the local
+table has at most two bounded index failures and one root-search
+failure, each of probability at most \(e\). The remaining factors of \(g\)
+account for choosing the local roots and the thinning index.
+
+\item \emph{Outer rejection.}
+Relative to \(1/(4D_b)\), every class therefore has lower and
+upper factors \(g^{12+b}(1-3e)^b\) and \(g^{-6}\).
+Their ratio is at least \(1-(18+4b)e\) by Bernoulli's inequality.
+In particular the bounded proposal retains at least half of the
+ideal total mass. The outer cap then leaves failure probability
+at most \(e\), using \((1-p)^r\le\exp(-pr)\).
+\end{enumerate}
+The returned mass of each class is at least
+\((1-(19+4b)e)/|\mathcal C|\). Multiplying over \(R_c\) draws
+loses at most \(R_c(19+4b)e\le1/4\). A stopped reader satisfies
+the same lower comparison by conditioning in order on the draws
+it actually reaches. In particular the factor \(3/4\) applies to
+the mass of any specified coset, however small.
+
+\subsection{Five windows and the cost of surviving a prefix}
+
+KeyBreak II \cite[Sections F.2--F.4]{keybreak2} counts products
+from dyadic prime intervals and bounds the number left after
+partial screening. We use that counting method for a single norm.
+In units of \(\tfrac12\log N\), its five prescribed shares sum to
+one. The schedule in \cite[Definition~7.1]{keybreak3} has two
+completions with total mass two.
+
+Write \(n_b=\ell(N)\), \(m_b=\ell(n_b)\),
+\(x_b=\lfloor(n_b-1)/2\rfloor-2\), \(X=2^{x_b}\).
+For \(j=1,\ldots,5\) put \(t_j=j/6,\ z_j=j^2/55\) and
+\[
+ e'_j=\lfloor t_j^2e_0\rfloor,\quad y_j=2^{e'_j},\quad
+ k_j=\left\lceil(1+1/m_b)z_jx_b/e'_j\right\rceil,\quad
+ c_j=\lfloor z_jx_b/k_j\rfloor,\quad w_j=\lfloor e'_j/m_b^2\rfloor.
+\]
+The window comprises \((2^{h-1},2^h]\) for \(|h-c_j|\le w_j\).
+Eventually these disjoint windows lie in \((\sqrt{y_j},y_j]\)
+respectively.
+\paragraph{Screen quotas and the final factorisation check.}
+Write \(\mathcal W_j\) for the primes in window \(j\). Start with
+the empty list and residual \(a\), the public norm. At screen \(j\)
+the machine first tries to extract factors through
+\(\min(B_A,y_j)\) and then through \(y_j\) on the residual.
+These passes use the two extraction routines in
+Appendix~\ref{ar:recognition}, following
+\cite[Section~E.2]{keybreak3}. The machine appends the verified pairs \((p,e)\) from both reports. If
+\(F_j\) is the accumulated list and \(r_j\) the residual, the
+invariant and the test for proceeding are
+\[
+ a=r_j\prod_{(p,e)\in F_j}p^e,\qquad
+ \#\{p\in\mathcal W_j:\exists e,\ (p,e)\in F_j\}\ge k_j .
+\]
+The set counts a repeated prime once. The list keeps its entire
+multiplicity. The invariant remains true if the extraction misses
+a prime, because its contribution stays in the residual.
+
+Passing five count tests still leaves two checks before the machine
+can launch the descent. It requires
+\[
+ \prod_{(p,e)\in F_5}p^e=a
+ \quad\text{and}\quad
+ \forall (p,e)\in F_5,\quad p\in\bigcup_{j=1}^5\mathcal W_j .
+\]
+An unextracted factor violates the first test. A reported prime
+outside all five windows violates the second. Either failure discards
+the slot. Every reached screen uses a visit, including the last
+one on rejection. A discarded slot consumes no launch.
+
+Extra primes within
+the windows are allowed and their multiplicities enter the row.
+Thus every issued source has a prescribed route. The lower count
+below uses only a subset of the accepted inputs, with exactly the
+specified distinct primes. The upper count must allow all the extra
+factors because it bounds visits even on slots eventually discarded.
+
+Call a window prime usable if it passes the numerical goodness
+requirement of Section~\ref{ar:recognition} and its source search
+has the supply proved in Section~\ref{ar:counts}. Set
+\[
+ s_j=xz_j/(3t_j^2)=1077/6875,\qquad S_i=\sum_{j\le i}s_j,\qquad
+ K_N=|\ker(T\mapsto T^2:\mathcal C\longrightarrow\mathcal C)|.
+\]
+
+\begin{lemma}\label{ar:private}
+If at least three quarters of the primes in each band are usable,
+some coset of \(\mathcal C^2\) contains a fraction
+\(\ge\exp(-(S_5+o(1))H)\) of usable products among its classes.
+In every coset the probability of passing the first \(i\) screens
+is at most \(\exp((-S_i+o(1))H)\). Also \(\log K_N=o(H)\).
+\end{lemma}
+\begin{proof}
+\emph{Split primes in a band.}
+Uniformly in the bands the split proportion is \(1/2+o(1)\), by
+the prime number theorem and the character sum for \(-12N\)
+in each band \((Z/2,Z]\). Indeed quadratic reciprocity gives the
+nonprincipal character of discriminant \(-12N\). Its value at
+\(-1\) is \(-1\). On removing prime powers and primes dividing
+\(12N\), the weighted split sum is
+\(Z/4+O(Z^{3/5}\log^2(12NZ))\) by the same shifted prime sum
+as in Section~\ref{ar:recognition} applied to the inducing
+character. This error is uniform since \(\log Z\gg W\).
+
+Since at most a quarter of the primes are unusable, at least a
+proportion \(1/4-o(1)\) are both split and usable.
+
+\emph{Products of the required size.}
+Choose \(k_j\) ordered bands with offsets summing to zero. Their number is at least
+\[
+ \frac{(2w_j+1)^{k_j}}{2k_jw_j+1}.
+\]
+There are \(2k_jw_j+1\) possible sums and the central sum is the
+most frequent. Indeed convolution
+with the indicator of a symmetric integer interval preserves symmetry
+and decrease away from zero, as is seen by subtracting adjacent sums.
+Each band supplies \(\gg2^h/e'_j\) split usable primes even after
+deleting earlier choices. Divide by \(k_j!\) to forget order.
+The powers of two contribute between \(X^{z_j}2^{-k_j}\) and
+\(X^{z_j}\).
+
+The offset count cancels the denominator loss up to
+\(\exp(O(k_j\log m_b+\log(k_jw_j+1)))=\exp(o(H))\).
+Each product \(a\le X\) gives a reduced primitive form by choosing
+one root at each prime and centring the combined root. Distinct norms
+give distinct forms. The loss from forgetting the order is
+\[
+ \log(k_j!)\sim k_j\log k_j
+ \sim \frac{xz_j}{3t_j^2}D^{1/3}\log D\sim s_j H ,
+\]
+since \(k_j\sim xz_jD^{1/3}/t_j^2\) and \(\log D\sim\lambda\).
+
+\paragraph{Upper bound after the first \(i\) screens.}
+The lower bound has used squarefree norms made entirely of window
+primes. That restriction would be wrong for the upper bound.
+A norm that passes the first \(i\) tests may still contain a
+large arbitrary factor. Choose \(k_j\) witnesses from each passed
+window, write \(d\) for their squarefree product and write \(a=dm\).
+We impose no further condition on \(m\).
+
+Let \(r(u)\) count roots of \(-3N\) modulo \(u\). A witness prime
+is odd and prime to \(3N\) by roughness and the window bounds.
+There are at most two choices for a root modulo such a prime
+and a root lifts uniquely if the prime is already present.
+Consequently \(r(dm)\le 2^{\omega(d)}r(m)\) even when \((m,d)>1\).
+The cost of allowing the residual \(m\) is controlled by
+\begin{align*}
+ \sum_{m\le U}r(m)
+ &\le 4\sum_{z\le\sqrt U}z\sum_{t\le U/z^2}\tau(t)\\
+ &\le 4 U(1+\log U)\sum_{z\le\sqrt U}\frac1z
+ \ll U(1+\log U)^2.
+\end{align*}
+Use \(U=L/d\) and sum over the unordered witness sets.
+
+Overcounting
+a norm with several possible sets is harmless. The resulting upper
+bound on the number of forms is
+\[
+ \ll L(1+\log L)^2
+ \prod_{j\le i}\frac{1}{k_j!}
+      \left(\sum_{p\in\mathcal W_j}\frac{2}{p}\right)^{k_j}
+ \le L\exp((-S_i+o(1))H).
+\]
+Here \(\sum_{\sqrt y<p\le y}1/p=O(1)\) by partial summation, and
+\(\sum_{j\le i}k_j=o(H)\). The factorial saving thus holds
+on prefixes without a claim about the untested cofactor.
+In particular \(|\mathcal C|\) lies between \(L/\operatorname{poly}(n_b)\)
+and \(L\operatorname{poly}(n_b)\).
+
+\paragraph{Passing from counts to probabilities.}
+The number of cosets equals \(K_N\) by the homomorphism theorem. An ambiguous reduced form
+\((a,b,c)\) equals its inverse after reduction, so \(b=0\),
+\(|b|=a\), or \(a=c\). The corresponding products
+\(4ac,a(4c-a),(2a-b)(2a+b)\) equal \(12N\), giving
+\(K_N\ll\tau(12N)\). Roughness gives
+\(\log\tau(12N)\ll 1+\log N/\log Y_0=o(H)\).
+
+Dividing the upper bound by \(|\mathcal C|/K_N\) proves the
+prefix estimate in each coset. The lower count gives at least
+\(X\exp(-(S_5+o(1))H)\) usable classes overall. Since \(X\asymp L\),
+averaging over equal-sized cosets gives the stated lower fraction
+in at least one of them.
+\end{proof}
+
+\clearpage
+\section{Relations in a fixed field}\label{ar:descent}
+
+\subsection{The polynomial and the two evaluations}
+
+All five windows, every private row and every one of their main
+descendants use a \emph{single} random polynomial. There is a separate
+public task of eliminating rational primes above \(B_A\). For this task
+the algorithm prepares \(n_b\) independent auxiliary polynomials in
+advance. A pivot attempt and all its descendants use one of these.
+No field is redrawn inside a descent. The two evaluations follow
+the number field sieve \cite{blp}. For the random polynomial and
+coefficient distribution we adapt \cite[Section~B.2]{keybreak2}
+and \cite[Section~A.2]{keybreak3}.
+
+Use the scheduled odd degree \(d_f\) and
+\(M=\lfloor N^{1/d_f}\rfloor\) of the field in question.
+Draw a uniform prime \(3M/4<Q\le M\) and independently a uniform
+integer \(M/2<r_f\le3M/4\). Put \(G(X,Y)=QX-r_fY\).
+Starting at \(z=N\), for \(i=d_f,\ldots,1\) take the centred residue
+\(c_i=z r_f^{-i}\bmod Q\) and replace \(z\) by
+\((z-c_ir_f^i)/Q\). Set \(c_0=z\). Then
+\(C=\sum c_i X^iY^{d_f-i}\) takes value \(N\) at \((r_f,Q)\).
+
+To force irreducibility choose a monic binary irreducible of degree
+\(d_f\) by ordered enumeration and homogenise it to \(B\).
+The irreducibility test uses Frobenius powers and polynomial
+gcds \cite{gathenPanario}. Both
+\(B\) and \(C\) have value one at \((r_f,Q)\) modulo 2.
+Lift \((B-C)/G\bmod 2\) coefficient by coefficient to a binary
+form \(E\) with digits 0 and 1. Use
+\[
+ F_0=C+GE,\qquad
+ F=F_0+2G\sum_{i=0}^{d_f-1} Z_i X^iY^{d_f-1-i},\qquad f(X)=F(X,1).
+\]
+The independent coefficients have comparison weights
+\(\exp(-\pi Z_i^2/\sigma_f^2)\) on \(\mathbb Z\), with
+\(\sigma_f=V_0^2 n_b^{10}\) in the main field and
+\(2^{\lceil\sqrt{n_b}\rceil}\) in an auxiliary field.
+Section~\ref{ar:counts} accounts for the bounded implementation.
+
+The leading coefficient \(a_f\) is odd. The content divides \(N\),
+and the coefficient sizes are \(<N\) on the bounded support, so
+nontrivial content gives a factor. On continuation \(f\) is
+irreducible by reduction modulo 2. Put
+\[
+ K_f=\mathbb Q(\alpha_f),\quad f(\alpha_f)=0,\quad
+ m_f=r_f/Q\bmod N,\quad D_f=a_f\operatorname{disc}(f).
+\]
+The map sending \(\alpha_f\) to \(m_f\) is defined on
+\(\mathbb Z[1/a_f,\alpha_f]\) after the unit tests, since
+\(Q^{d_f}f(m_f)=0\bmod N\).
+
+Check \(Q,a_f,f'(m_f)\) against
+\(N\). The derivative varies by \(2Q\) when the constant perturbation
+coordinate increases by one. At most one value on its support can
+make the gcd equal \(N\). The probability of this loss is
+\(O(1/\sigma_f)\) plus the sampling error. Proper gcds count as
+wins. We need no coprimality assumption on \(D_f\) and \(N\).
+
+\subsection{One search and its children}
+
+We adapt the lattice sampling and local search of
+\cite[Section~D.1]{keybreak2}. There are two kinds of request. The five windows enter at main
+levels \(4,2,1,0,0\), respectively. A source prescribes a rational prime \(p\)
+and uses \(l=p,\ s=r_f/Q\bmod p\). An internal request prescribes
+a prime \(l\) and a root \(s\) of \(f\bmod l\). At the scheduled
+width \(V\) sample integer pairs in
+\[
+ V/2<b\le3V/4,\quad l\nmid b,\quad a=sb+lz,\quad
+ MV/16\le r_fb-Qa\le MV/8 .
+\]
+The strip forces \(0<a<V\).
+
+To sample uniformly let \(L,U\) denote
+its rounded lower and upper endpoints. For given \(b\) the number
+of choices is
+\[
+ \left\lfloor\frac{(r_f-Qs)b-L}{Ql}\right\rfloor-
+ \left\lfloor\frac{(r_f-Qs)b-U-1}{Ql}\right\rfloor .
+\]
+Prefix sums subtract multiples of \(l\) by substitution.
+For \(S(h,m,a,c)=\sum_{0\le i<h}\lfloor(ai+c)/m\rfloor\), first
+remove integer quotients from \(a,c\). For \(0<a<m,0\le c<m\),
+counting horizontal levels in reverse gives
+\(S(h,m,a,c)=S(\lfloor(ah+c)/m\rfloor,a,m,(ah+c)\bmod m)\).
+The case \(a=0\) after reduction gives zero.
+
+The Euclidean algorithm
+therefore permits binary unranking in polynomial time. Draw the
+shortest binary rank covering the population, rejecting excess ranks.
+Every point has the same mass and the total valid mass is at least
+half for a nonempty strip.
+
+Require \(b\) prime and \(\gcd(a,b)=1\). At a source verify the
+complete factorisation of \(v=-G(a,b)/p\) through the rational bound
+\(B_R\) in the main field or \(B_A\) in an auxiliary field. Internally
+use \(-G(a,b)\) with the same respective bounds.
+
+Only then test
+\(|F(a,b)|\) at a source or \(|F(a,b)|/l\) internally through the
+child cutoff \(y\). Check exact division, positivity and complete
+factorisation in each test. A verified candidate supplies the element
+\(\xi=a-b\alpha_f\), with evaluation \(G(a,b)/Q\) and norm
+\(F(a,b)/a_f\). Consequently the three records, written in modular
+notation, are
+\[
+ \begin{array}{ll}
+ p=(-Q/v)\xi &\text{main source},\\
+ 1=(Q/G(a,b))\xi &\text{internal},\\
+ 1=(-Q/(pv))\xi &\text{auxiliary source}.
+ \end{array}                                                    \tag{2}\label{ar:rows}
+\]
+Denominators are tested units. Store the signed rational exponents
+and the individual field occurrences.
+
+For the prime labels we use the local calculation of
+\cite[Lemma~G.1]{keybreak2}. For \(q\nmid D_f\) dividing \(F(a,b)\), primitivity gives \(q\nmid b\).
+Away from \(D_f\) the power order is maximal locally and unramified,
+as follows by scaling to the integral generator \(a_f\alpha_f\) and
+using its discriminant. Exactly one prime ideal can divide \(\xi\),
+the degree-one prime labelled by \(a/b\bmod q\). Its valuation is
+\(v_q(F(a,b))\) by the norm formula.
+
+For an active internal parent
+\(l>y\) this valuation is exactly one at the required label. Each
+odd good label above base is therefore cancelled by multiplying in
+one child record. A label already below the next cutoff can pass to
+the next level unchanged.
+
+Bad primes are terminal and are recognised
+by testing divisibility of \(D_f\), without factoring it. Induction
+on the remaining levels proves cancellation of every good label
+above base on a completed search.
+
+Exhausting a child search discards
+the candidate. The parent resumes with fresh coins and its remaining
+counters. The last allowed candidate is processed before exhaustion
+is declared.
+
+\subsection{Pivots and the square certificate}
+
+We use public pivots to eliminate large rational primes, as in
+\cite[Proposition~G.7]{keybreak2} and \cite[Section~F.2]{keybreak3}.
+For a completed norm \(a_i=\prod p^{e_p}\), multiply the main source
+records with their multiplicities. Collect only the ordinary rational
+correction primes \(B_A<p\le B_R\) occurring in retained rows.
+For each distinct prime try the auxiliary fields in order until a
+pivot succeeds. By \eqref{ar:rows} only this prime has odd exponent
+above base in the ordinary rational part of its pivot.
+
+To see this
+entry by entry, let \(\mathcal H\) denote the set of requested
+high primes and let \(P_p\) be the successful pivot for \(p\).
+Its source contributes the explicit reciprocal of \(p\). The
+remaining ordinary correction factors, including those from its
+children, are supported through \(B_A\). The \(Q\)-coordinates are
+kept separate. Thus
+\[
+       (P_p)_q=\mathbf 1_{p=q}\quad(p,q\in\mathcal H)
+\]
+over \(\mathbb F_2\). In particular a combination of pivots alone
+can vanish only if all its coefficients vanish.
+
+Form binary columns for the ordinary rational exponents and their
+sign, the numerical norm primes and their sign, and a common bit
+which equals one precisely on private rows. Within each field use
+separate occurrence and explicit \(Q\)-exponent bits, the surviving
+good prime/root labels and quadratic character bits from
+Section~\ref{ar:probes}. In particular equal numerical denominators
+in two fields can be treated separately.
+
+Modulo the span of the
+pivots the dimension is bounded by
+\[
+ d_{\rm col}=3+2B_A+
+ \sum_f\left(d_f B_A+2+k_{{\rm pr},f}+\ell(|D_f|)\right).
+\]
+Indeed the two numerical prime families need at most \(2B_A\) base
+columns. A high norm prime good everywhere has cancelled. All other
+high norm primes are covered by the bit lengths of the bad integers.
+This argument uses the quotient only to count dimensions.
+
+\paragraph{Probability of a feasible mark.}
+A uniform mark lets the solver require a nonzero private coefficient
+at a specified position \cite[Lemmas G.8--G.9]{keybreak2}.
+The machine first draws the shared class and checks its norm gcd.
+On the continuing branch it computes \(d_{\rm col}\) from the
+prepared field data before sampling private rows. Its target and
+mark width are
+\[
+ h_{\rm mark}=\lceil\log_2(8d_{\rm col})\rceil,\qquad
+ M_{\rm priv}=2^{h_{\rm mark}}.
+\]
+Once the archive is full and the pivots have succeeded, these
+\(h_{\rm mark}\) fresh bits address a retained private row uniformly.
+Unused raw slots and pivots are outside that address range.
+A mark is feasible if some dependence has coefficient one there.
+Only after drawing the mark does the controller construct the
+solver field and draw the separate sparse packet.
+
+To count infeasible marks, project each private row \(R_i\) to
+\[
+   \widetilde R_i=R_i-\sum_{p\in\mathcal H}(R_i)_p P_p .
+\]
+Its high coordinates vanish. Any dependence of the resulting rows
+lifts to a dependence in the original matrix with \emph{the same
+private coefficients}. Indeed the expansion changes only pivot
+coefficients. Consequently the projected rows whose marks are
+infeasible are linearly independent. A nonzero relation among
+them would, on lifting, certify feasibility for each index in its
+support. There are at most \(d_{\rm col}\) such rows, so
+\[
+ \Pr(\text{feasible mark}\mid\text{completed matrix})
+ \ge 1-\frac{d_{\rm col}}{M_{\rm priv}}\ge\frac78 .
+\]
+The projection is only a counting argument. The machine solves
+on the original sparse matrix, avoiding the cost of materialising
+all the projected rows. Appendix~\ref{sec:linear} gives the
+probability of finding and verifying a dependence when the
+specified coordinate can be one.
+
+\paragraph{Reading a verified dependency.}
+The returned vector must include the mark. Its private support
+is then nonempty and even by the common bit. The rational correction is a positive
+rational square by parity of the signed exponents. In each field
+the product has even valuations off \(D_f\), and trivial character
+bits make it a square by simultaneous separation. The reconstruction
+procedure of Appendix~\ref{sec:linear} evaluates these roots
+modulo \(N\) with unit checks. For the corresponding public
+certificate see \cite[Theorem~G.6]{keybreak2}.
+Multiplying by the rational root gives precisely the \(w\) required
+in Lemma~\ref{ar:switch}. A candidate divisor is always verified.
+
+\section{Success of a bounded arithmetic trial}\label{ar:success}
+
+\begin{theorem}\label{ar:caller}
+Under the analytic hypotheses, for each fixed \(k\ge15\) and all
+sufficiently large odd rough \(N\) admitting the decomposition above,
+the arithmetic trial with the numerical binary seeds, all local caps
+and no global time cutoff returns a proper divisor with probability
+at least
+\[
+ \frac{41013}{524288K_N},\qquad
+ K_N=|\{T\in\operatorname{Pic}(\mathbb Z[\sqrt{-3N}]):T^2=1\}|.
+\]
+For every sufficiently large length, the bound is over the
+uniform distribution on words of that length. The threshold may
+depend on the input and the chosen implementation bounds.
+\end{theorem}
+
+The useful coset may have probability tending to zero. Even a loss
+of \(o(1)\) in an unconditional probability could therefore erase
+the whole lower bound. We first fix the fields and probes and
+work inside one useful coset. We then average over the choices
+that led to it. Finally we compare the resulting experiment with
+the machine reading a single word of fair bits.
+
+The table lists the comparisons in proof order. Each lower bound
+holds for the conditioning stated in its row.
+\begin{center}\small
+\begin{tabular}{@{}p{.40\linewidth}p{.30\linewidth}l@{}}
+\toprule
+Event or comparison & Data already fixed & Lower bound\\
+\midrule
+Factor in the useful coset & Usable fields, good probes, useful \(I\)
+ & \(p_{\rm pre}p_{\rm post}/2\)\\
+Shared draw in that coset & Usable fields, good probes & \(1/K_N\)\\
+Separating probes & Continued usable fields & \(63/64\)\\
+Usable setup or divisor & Uniform pair law & \(7/8\)\\
+All prime and offset draws filled & Input and schedule & \(31/32\)\\
+Literal return relative to comparison & Uniform classes & \(1/2\)\\
+Bounded relative to uniform draws & Adaptive class requests & \(3/4\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last two rows the numbers bound the fractions of success
+mass retained. They are not probabilities of independent events.
+
+\subsection{Failure of a supplied search}
+
+\begin{lemma}\label{ar:localquota}
+At a request satisfying the supply conditions of
+Proposition~\ref{ar:supply}, the probability of exhausting the
+search without a successful return is at most
+\(1/(16\,2^{n_b}(n_b+1))\). This holds conditional on the history
+at entry, with fresh search bits.
+\end{lemma}
+\begin{proof}
+We use the three counters of \cite[Lemma~E.10]{keybreak2}
+and \cite[Section~E.2]{keybreak3}. We must bound exhaustion
+also when a child uses the same polynomial as its parent.
+
+Fix fields with the supply of Section~\ref{ar:counts} and
+separating probes. Call a candidate clean when its numerical tests
+have the guarantees of Section~\ref{ar:recognition} and all its
+children meet the recursive supply conditions. Write
+\(\Omega,\mathcal R,Z,C\) for the raw set, the rationally eligible
+set, the number of smooth candidates and the number of clean ones.
+The supply bounds give \(C/Z\ge1/8\) and
+\[
+ Z/|\Omega|\ge\pi_{\rm raw}/4,\qquad
+ C/|\mathcal R|\ge\pi_{\rm alg}/4 ,
+\]
+where the \(\pi\)'s are the reciprocal dyadic budgets before the
+repetition factors. Indeed the rational and algebraic density losses
+are strictly below the scheduled exponents, absorbing logarithms and
+fixed factors.
+
+For the raw upper bound, one primitive eligible point
+extends to a basis of the congruence lattice of index \(l\).
+Its length lies between \(V/2\) and \(2V\). Parallel lines spaced by
+\(l\) divided by this length meet the strip in at most five points
+each, giving \(|\Omega|\le32V^2/l\) since \(V^2\ge l\).
+
+On a fresh raw trial each point has mass \(\lambda\) with
+\(\lambda|\Omega|\ge1/2\). At a clean point the numerical tests
+and all children together succeed with probability at least \(1/2\)
+by induction. Indeed at most polynomially many children are called
+per candidate, and the failure bound below is exponentially small
+in \(n_b\).
+
+The three counters advance on different events. The preceding
+bounds give the following conditional probabilities at every live
+history.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Event advancing the counter & Lower bound on a win\\
+\midrule
+Raw draw & \(\pi_{\rm raw}/128\)\\
+Algebraic invocation & \(\pi_{\rm alg}/8\)\\
+Verified candidate & \(1/32\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, if \(s\) is the mass of absorbing divisor exits outside
+the rational set, the middle bound follows from
+\[
+ \frac{\lambda C/2+s}{\lambda|\mathcal R|+s}
+ \ \ge\ \frac{C}{2|\mathcal R|}\ \ge\ \frac{\pi_{\rm alg}}8 .
+\]
+Repeated points and shared fields are allowed.
+
+\emph{Probability of exhausting a counter.}
+For each stream, if unmarked mass is \(u\) and failed marked mass
+is at most \((1-p)(1-u)\), the probability of \(r\) failed marks
+before success is at most \((1-p)^r\). Induct on the remaining raw
+horizon, conditioning on the first trial. With
+\(L_s=\ell(64\,2^{n_b}(n_b+1))\) the respective caps are
+\[
+ 4096(128L_s+L_s)/\pi_{\rm raw},\qquad
+ 4096L_s/\pi_{\rm alg},\qquad 128L_s .
+\]
+Adding the three exhaustion bounds proves the induction, starting
+at the terminal level. The probability that a supplied search fails
+is at most \(1/(16\,2^{n_b}(n_b+1))\).
+
+\end{proof}
+
+\subsection{What is fixed when the private classes are drawn}
+
+Fix a main field with the required supply, a covering auxiliary
+pool and a separating probe table. Suppose setup has continued
+without a factor. In the comparison experiment draw the classes
+exactly uniformly. Preassign the independent bits that each slot
+could request, leaving unused bits unobserved. Compute the public
+history from the endpoints even on a path where a private gcd
+would have ended the actual trial. Let \(P_{\rm cmp}\) be the
+probability of a factor in this experiment, counting early factors.
+
+\begin{lemma}[Adaptive public choices]\label{ar:adaptive}
+Fix the shared class, the array of reduced endpoints and the
+independent public choices. If the resulting public history returns
+a verified dependency with selected private slots, the sign switch
+in Lemma~\ref{ar:switch} preserves the public history, including
+the selected slot numbers. At least half of the uniform private
+choices on this fibre give a factor.
+\end{lemma}
+\begin{proof}
+For a fixed shared class \(I\), the class of \(T_i\) conditional
+on endpoint \(J_i\) is uniform on the solutions to
+\(T_i^2=I^{-1}J_i\) in \(\mathcal C\). Conditional on the full
+array of endpoints these choices are independent.
+
+Consider two such arrays of private classes with the same
+endpoints. Start the virtual runs with identical public random
+bits. At each screen the norm and the counters agree. A descent
+therefore receives the same request, reads the same public bits
+and either fails or returns the same record. Induction over the
+visited slots gives the same ordered archive. In particular the
+index in the archive refers to the same original slot in both runs.
+
+The pivot requests now agree in order. Equal pivot outcomes give
+equal matrix dimensions, so the mark and the subsequent sparse
+solve read the same respective numbers of bits. Thus the first
+selected private slot is a function of the fixed public data.
+Translation by \(U\) at that slot is an involution on the fibre
+because \(U^2\) is principal. Lemma~\ref{ar:switch} pairs every
+failure with a success.
+
+A private gcd may stop one actual run early. Its proper divisor
+already counts as a success. The pairing is made before any
+restriction to runs that pass those private tests. It does not
+require equal bit consumption by the two actual runs.
+\end{proof}
+
+\begin{lemma}[Conditional probability in a useful coset]\label{ar:rare}
+Write
+\begin{align*}
+ E_{\rm quota}&=4e^{-(A+3\zeta/16)H}+6e^{-5\zeta H/32},\\
+ p_{\rm pre}&=1-E_{\rm quota}-e^{-H},\\
+ p_{\rm post}&=(1-e^{-H})\,105/128 .
+\end{align*}
+For each sufficiently large input in Theorem~\ref{ar:caller},
+\[
+ P_{\rm cmp}\ \ge\ \frac{1}{K_N}\frac{p_{\rm pre}p_{\rm post}}2
+                 \ \ge\ \frac{1}{4K_N}.
+\]
+\end{lemma}
+\begin{proof}
+\emph{Conditioning on the shared class.}
+Choose a coset given by Lemma~\ref{ar:private}. It has probability
+\(1/K_N\) under the shared draw. For each \(I\) in this coset,
+the \(IT_i^2\) are independent and uniform in it. In the next
+two estimates \(I\) stays fixed.
+
+\emph{Shortage of usable norms.}
+Let \(X_{\rm good}\) count usable products in the entire virtual
+array of \(R_c-1\) slots, and let \(\mu=\E X_{\rm good}\) under
+this conditioning. Put \(s=1077/6875\). Using a slack of
+\(\zeta/32\) in each exponent, Section~\ref{sec:prices} and
+Lemma~\ref{ar:private} give
+\begin{align*}
+ R_c-1&\ge \exp((A+\zeta/4+5s-\zeta/32)H),\\
+ \Pr(\text{usable}\mid I)&\ge \exp(-(5s+\zeta/32)H),\\
+ \mu&\ge \exp((A+3\zeta/16)H).
+\end{align*}
+The target \(M_{\rm priv}\) has rate \(A\), so it is at most
+\(\mu/2\) eventually. Since the binomial variance is at most
+\(\mu\), Chebyshev's inequality gives
+\[
+ \Pr(X_{\rm good}<M_{\rm priv}\mid I)\le 4/\mu .
+\]
+
+\emph{Exceeding a visit limit.}
+For \(1\le j\le6\) let \(V_j\) count slots satisfying the first
+\(j-1\) necessary window quotas, ignoring early stops. This
+dominates the number requiring screen \(j\), or a launch for
+\(j=6\). The upper prefix bound applies even with arbitrary
+additional factors. With \(S_0=0\) it gives
+\begin{align*}
+ \E(V_j\mid I)&\le
+  \exp((A+\zeta/4+5s+\zeta/32-S_{j-1}+\zeta/32)H),\\
+ C_j&\ge\exp((A+\zeta/2+(6-j)s-\zeta/32)H).
+\end{align*}
+Since \(S_{j-1}=(j-1)s\), Markov's inequality bounds the
+probability of excess by \(e^{-5\zeta H/32}\) at each counter.
+Adding the six bounds and the shortage bound gives
+\(E_{\rm quota}\).
+
+\emph{Conditional omissions.}
+Lemma~\ref{ar:localquota} and Appendix~\ref{ar:confidence} bound
+the sum of numerical and recursive failures on represented private
+slots by \(e^{-H}\). Consequently a factor or a full archive is
+obtained with conditional probability at least \(p_{\rm pre}\).
+The omission bound is added here, while \(I\) is still fixed.
+
+\emph{Continuation after the archive.}
+Fix any reached full archive. Its auxiliary requests are now
+known. The conditional probability of exhausting a required pivot
+search is at most \(e^{-H}\) in total. If the pivots return a
+matrix with \(m'\ge1\) rows, the fresh mark and solver give
+\[
+ \Pr(\text{verified marked dependence}\mid\text{matrix})
+ \ge \frac78\left(1-\frac{1}{16m'}\right)\ge\frac{105}{128}
+\]
+by Section~\ref{ar:descent} and Lemma~\ref{lem:sparse}. Compare
+\cite[Section~F.2]{keybreak3}. An earlier divisor counts in full.
+This proves the uniform lower bound \(p_{\rm post}\) on a
+successful public continuation.
+
+\emph{Averaging over the fibre.}
+Apply Lemma~\ref{ar:adaptive} to each returned dependence.
+The factor probability at fixed \(I\) is at least
+\(p_{\rm pre}p_{\rm post}/2\). Its lower bound tends to
+\(105/256>1/4\) as \(N\) grows at fixed \(k\). Only now do we
+multiply by \(1/K_N\), discarding the nonnegative contributions
+from the other cosets.
+\end{proof}
+
+\subsection{Setup and the bounded field draws}
+
+\begin{lemma}[Setup and simultaneous separation]\label{ar:setup}
+With uniform choices of admissible prime and offset pairs and the
+bounded coefficient routines, the mean comparison success,
+including earlier verified factors, is at least
+\[
+              \frac78\,\frac{63}{64}\,\frac{1}{4K_N}.
+\]
+\end{lemma}
+\begin{proof}
+Write \(e_m,e_u\) for the probabilities of losing the required
+main supply and auxiliary coverage, respectively, including setup
+failures. Proposition~\ref{ar:supply} gives \(e_m+e_u=o(1)\).
+In particular the probability of a usable setup or an earlier
+factor is at least \(1-e_m-e_u\ge7/8\) eventually. This union
+bound is taken before sampling any private class.
+
+For each continued usable tuple the probe calculation in
+Appendix~\ref{ar:probes} succeeds with probability at least
+\(63/64\). Assign score zero to a failed or nonseparating table
+for this lower bound. Every separating table admits the same
+lower bound \(1/(4K_N)\) from Lemma~\ref{ar:rare}. An early
+factor has score one. Averaging in this order gives the product.
+\end{proof}
+
+\begin{lemma}[Prime and offset retention]\label{ar:packet}
+Replacing the uniform prime and offset pairs by the bounded
+binary proposals retains at least \(31/32\) of the preceding
+lower bound, for all sufficiently large \(N\). Thus if
+\(P_{\rm stop}\) denotes the comparison probability with the
+bounded field draws and exact uniform classes, assigning zero
+to a failed or nonseparating table on continuation, then
+\[
+ P_{\rm stop}\ \ge\ \frac{13671}{65536K_N}.
+\]
+\end{lemma}
+\begin{proof}
+For field height \(M\), propose a binary rank in the smallest
+power-of-two range covering the integers in \((3M/4,M]\).
+Reject excess ranks and composites. For the offset use the
+analogous ranks for \((M/2,3M/4]\), rejecting excess ranks.
+Let \(p_Q,p_r\) be the respective one-draw acceptance probabilities.
+The prime count under RH and \(\log M\le n_b\) give
+\(p_Q\ge1/(16\log M)\ge1/(16n_b)\) eventually at both field
+heights. The rank range for the offset gives \(p_r\ge1/2\).
+
+The limits are \(n_b^3\) prime proposals and \(n_b^2\) offset
+proposals. Failure of either part in one field has probability at most
+\[
+ (1-p_Q)^{n_b^3}+(1-p_r)^{n_b^2}
+ \le 2\exp(-n_b^2/16).
+\]
+For one main and \(n_b\) auxiliary fields the probability \(s_*\)
+of filling all the pairs therefore satisfies
+\[
+ s_*\ge1-2(n_b+1)\exp(-n_b^2/16)\ge31/32
+\]
+eventually.
+
+Each accepted value has exactly one proposing rank. For example,
+if there are \(D_Q\) possible prime ranks before rejection, each
+eligible prime has unconditional returned mass
+\[
+ \frac1{D_Q}\sum_{i=0}^{n_b^3-1}(1-p_Q)^i .
+\]
+This is constant over eligible primes. The corresponding offset
+mass is constant too. Conditional on filling every pair, the
+independent blocks therefore give exactly the uniform tuple law
+of Lemma~\ref{ar:setup}. This proves a multiplicative comparison
+by \(s_*\) for every nonnegative continuation. If the actual
+reader stops at a verified factor before all pairs are needed,
+the unused blocks can be summed out and that exit still scores one.
+\end{proof}
+
+\subsection{From the comparison experiment to the machine}
+
+\begin{lemma}[Literal public return]\label{ar:literal}
+Keep the class draws exactly uniform for now. Let \(P_{\rm read}\)
+be the success probability when the machine constructs the public
+requests from its actual archive and reads the bits they require.
+Then \(P_{\rm read}\ge P_{\rm stop}/2\).
+\end{lemma}
+\begin{proof}
+Fix the prepared fields and separating probes, the shared class,
+the independent slot randomness and the endpoint array. Average
+over the compatible private classes. A verified early factor
+scores one. If the virtual history ends without a factor or a
+completed archive, its comparison score is zero. We need only
+compare the two continuations on a completed archive.
+
+\emph{The public choices have the same law.}
+Match each requested pivot in chronological order with its entry
+in the comparison experiment. At each reached request, equal
+ranks give the same draw. Conditional on the previous replies,
+all unread bits are fair. This follows by summing over stopped
+prefixes. For a prefix \(a\) at which the reader stops and any
+word \(b\) of the required next length,
+\[
+   \Pr(\text{prefix }ab)=2^{-|a|}2^{-|b|}.
+\]
+The possible stopped prefixes are disjoint. Unused entries in
+the comparison array have total mass one.
+
+After fixing the pivot replies, the size of the sparse packet
+is determined. Average over the mark and the solver bits at
+that size, then average over pivot replies. This gives the same
+probability \(r\) of a successful public reply in the two
+descriptions. A public reply here is either a verified divisor
+or the data for a verified root comparison.
+
+\emph{The final comparison is an inequality.}
+The comparison experiment can score a factor on this archive
+only on a successful public reply. Its conditional score is
+therefore at most \(r\). For the actual return, a divisor
+succeeds on every compatible private choice. For root data,
+Lemma~\ref{ar:adaptive} gives a success fraction at least \(1/2\).
+Thus the actual conditional score is at least \(r/2\), which is
+at least half the comparison score.
+
+The first use of the sign pairing in Lemma~\ref{ar:rare} gave
+a lower bound on the comparison score. Here we use only its
+upper bound by \(r\) and apply the pairing to the literal return.
+Both uses concern the same sign uncertainty. The machine
+performs only one final comparison of roots. Averaging over the fixed data proves the assertion.
+\end{proof}
+
+\begin{lemma}[Adaptive bounded class draws]\label{ar:bounded}
+For all sufficiently long uniform finite words the success
+probability of the specified trial is at least
+\((3/4)P_{\rm read}\).
+\end{lemma}
+\begin{proof}
+Put \(\delta_c=(19+4b)e\) with \(b,e\) as in
+Section~\ref{ar:relations}. Each specified class is returned
+with mass at least \((1-\delta_c)/|\mathcal C|\).
+The uniform suffix law in Lemma~\ref{ar:literal} applies after
+each bounded draw, even when different classes consume different
+numbers of bits.
+
+Induct over the remaining finite decision tree with at most
+\(j\) class requests left. A public bit averages the two child
+bounds. At a class request sum over the returned classes,
+discarding failure, and apply the pointwise bound and the
+induction hypothesis with \(j-1\). At a leaf the score is
+nonnegative and \((1-\delta_c)^j\le1\). Thus the bounded
+reader retains a factor at least \((1-\delta_c)^j\) at that node.
+
+There are at most \(R_c\) requests including the shared class.
+Hence the retained fraction is at least
+\[
+       (1-\delta_c)^{R_c}\ge1-R_c\delta_c\ge3/4 .
+\]
+The tree has finite depth for fixed input and local limits.
+Any word length at least that depth gives the same mean, since
+every unused suffix sums to mass one. The involution was used
+on uniform class fibres before this pointwise comparison. There
+is no claim that the bounded sampler gives equal bit-string
+counts to paired classes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ar:caller}]
+Lemmas~\ref{ar:rare}--\ref{ar:packet} bound the comparison
+experiment. Lemmas~\ref{ar:literal} and~\ref{ar:bounded} transfer
+that bound to the actual trial. The additions of failure
+probabilities occur within the conditional estimates. The
+successive lower bounds multiply.
+\[
+ \underbrace{\frac{1}{4K_N}}_{\text{virtual experiment}}
+ \;\underbrace{\frac{63}{64}\frac78\frac{31}{32}}_{\text{probes and setup}}
+ \;\underbrace{\frac12\frac34}_{\text{public return and class draws}}
+ =\frac{41013}{524288K_N}.
+\]
+This proves the stated finite-word bound.
+\end{proof}

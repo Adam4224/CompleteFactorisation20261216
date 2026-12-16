@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Typeset the release paper in an isolated directory using pdfLaTeX and BibTeX."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+paper = Path(__file__).resolve().parents[1] / "paper"
+stem = "CompleteFactorisation20261216"
+with tempfile.TemporaryDirectory() as tmp:
+    d = Path(tmp)
+    shutil.copytree(paper / "sections", d / "sections")
+    for name in (f"{stem}.tex", f"{stem}.bib"):
+        shutil.copy2(paper / name, d)
+    args = ["pdflatex", "-no-shell-escape", "-halt-on-error", "-file-line-error",
+            "-interaction=nonstopmode", f"{stem}.tex"]
+    for cmd in [args, ["bibtex", stem], args, args, args]:
+        p = subprocess.run(cmd, cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if p.returncode:
+            print(p.stdout.decode("utf8", errors="replace")[-3000:])
+            raise SystemExit(f"{cmd[0]} failed")
+    log = (d / f"{stem}.log").read_text(encoding="utf8", errors="replace")
+    biblog = (d / f"{stem}.blg").read_text(encoding="utf8", errors="replace")
+    if re.search(r"Overfull|undefined references|undefined citations|multiply defined|Missing character|LaTeX Warning: (Citation|Reference)", log, re.I) or "Warning--" in biblog or "Rerun to get" in log:
+        print("\n".join(line for line in (log + biblog).splitlines() if
+                        re.search("Warning|Overfull|undefined|multiply defined|Missing character|Rerun", line, re.I)))
+        raise SystemExit("TeX or bibliography check failed.")
+    entries = re.findall(r'@\w+\{([^,]+),', (d / f"{stem}.bib").read_text(encoding="utf8"))
+    cited = re.findall(r'\\bibitem\{([^}]+)\}', (d / f"{stem}.bbl").read_text(encoding="utf8"))
+    if sorted(entries) != sorted(cited):
+        raise SystemExit("A bibliography entry is duplicate, unreferenced or unresolved")
+    shutil.copyfile(d / f"{stem}.pdf", paper / f"{stem}.pdf")
+    print(f"Installed paper/{stem}.pdf with {len(cited)} references.")

@@ -1,0 +1,170 @@
+\section{The numerical schedule}\label{sec:schedule}
+All constants given by finite decimals below are rational numbers.
+Ceilings, comparisons and cube tests can therefore be performed using
+integers. For example the largest integer \(q\) with
+\(9q^3\le 8(2^{3k+1})^3\) is the numerator of \(A\). The comparison
+can be made one digit at a time. This avoids assuming a real arithmetic
+instruction in the scheduler.
+
+\subsection{Main boxes}
+Let
+\[
+ \alpha_{\rm box}=.5001,\quad v=.5099,\quad
+ w=\alpha_{\rm box}+v=1.01,\quad
+ \eta_0=(1+\alpha_{\rm box}/\kappa)\delta^{-3}+\zeta,\quad
+ e_A=\lceil At/\delta\rceil .
+\]
+At main level \(i\), the parent cutoff is \(Y_i=2^{e_i}\). The box
+width \(V_i\) and the child cutoff \(Y_{i+1}\) are given by
+\begin{align*}
+ \theta_i&=
+ \begin{cases}
+  61/50& e_i>\lceil\sqrt d\rceil t,\\
+  69/20& e_i\le\lceil\sqrt d\rceil t,
+ \end{cases}\\
+ V_i&=2^{\lceil\alpha_{\rm box} e_i+v e_A\rceil},&
+ e_{i+1}&=\max\left\{e_A,
+  \left\lceil\frac{\alpha_{\rm box}e_i+v e_A+\eta_0 t}
+  {\theta_i}\right\rceil\right\}.
+\end{align*}
+Stop at \(e_A\). The two cases are called high and low. In the high
+part the affine slope \(u=\alpha_{\rm box}/(61/50)\) is less than one,
+and the intercept is \(O(t)\). In the low part the fixed point lies
+strictly below \(e_A\). Indeed,
+\[
+ (69/20-w)A/\delta-\eta_0>.0666,\qquad
+ w(1-20/69)A/\delta-20\eta_0/69>.0308
+\]
+by \(.96149971\le A\le.96149973\) and \(k\ge15\).
+The first inequality gives a decrease of order \(t\) near the
+endpoint. The second bounds the gap between the width exponent and
+the unclamped child exponent. At the clamp use \(w>1\). In particular
+\(V_i/2>Y_{i+1}\) eventually and the total depth is \(O(\log D)\).
+
+For fixed \(i\), \(e_i/e_0\to u^i\). Thus the five windows in
+Section~\ref{ar:relations} start at levels \(4,2,1,0,0\). To check
+the assignment, insert \(t_j^2\) strictly between \(u^{i+1}\)
+and \(u^i\). None equals \(\alpha_{\rm box}u^i\), so each source
+band also stays clear of the denominator scale. The lower order
+displacements \(c_j-e'_j\) and \(w_j\) cannot change the assignment.
+The height estimates use \(2\kappa>1\) and \(\delta_u>2x\).
+In particular \(Y_0\) is below the main sampling prime, while
+\(B_R\) is below every auxiliary sampling prime, eventually.
+
+\subsection{Auxiliary boxes and the constant}
+The auxiliary constraint comes from
+\cite[Lemma~7.2 and Section~A.4]{keybreak3}. We derive the limiting
+value for this constraint and then check how the integer roundings
+affect every level.
+
+Measure a parent, a width and a child by coefficients \(P,e,T\)
+in units of \(H\). The loss on a rational cofactor is
+\(s_R=1/(3\delta_u A)\). The algebraic endpoint has logarithm
+\((1/\delta_u+\delta_u e+o(1))W\), giving loss
+\((1/\delta_u+\delta_u e)/(3T)\). At an internal label there are
+\(\exp((2e-P+o(1))H)\) available points before density losses.
+An incoming rational source must also allow for the child mark in
+the pooled count. The two width conditions used are
+\[
+ 2e\ge P+c_u+\zeta\quad\text{and}\quad
+ 2e\ge P+T+c_u+\zeta
+\]
+for an internal and a source box respectively. See
+Appendix~\ref{ar:counts} for the conditioned populations.
+
+To see why the endpoint is \(b_*\), temporarily take a continuous
+base \(a\) and a degree parameter \(d'\). At the terminal internal
+box \(P=T=e=a\), requiring total loss at most \(a\) gives
+\[
+ \frac{2}{3d'a}+\frac{d'}{3}\le a.
+\]
+For fixed \(a\) the left side is least at \(d'=\sqrt{2/a}\).
+Equality at this minimum means \(d'=3a/2\) and \(9a^3=8\).
+The number of pivot requests has rate \(a\), and their individual
+cost approaches rate \(a\). This explains the choice \(2b_*\)
+for the final bound. This optimisation only describes this choice
+of schedules.
+
+For the actual integer schedule put \(h=\epsilon^5\),
+\([y]_h=h\lceil y/h\rceil\), and \(D_0=3(c_u-s_R-\zeta)\).
+Starting at \(P=R\), take
+\[
+ T=\left[\frac{1/\delta_u+\delta_u(R+c_u+\zeta)/2}
+                  {D_0-\delta_u/2}\right]_h,\qquad
+ e=\left[(R+T+c_u+\zeta)/2\right]_h .
+\]
+For each subsequent \(P=T_{\rm previous}>A\), take
+\[
+ e=[(P+c_u+\zeta)/2]_h,\qquad
+ T=\max\left\{A,\left[(1/\delta_u+\delta_u e)/D_0\right]_h\right\}.
+\]
+Use \(U_u(e)\) for the width and \(U_u(T)\) for a nonterminal child.
+The first parent is \(B_R\) and the last child is \(B_A\).
+In an internal row the upward child rounding keeps the sum of
+losses at most \(c_u-\zeta\). For the source the extra width
+costs at most \(\delta_u h/(3T)<\zeta\) in the loss.
+
+\paragraph{Number of internal levels.}
+Let
+\(\tau=s_R-A/4=(8-9A^3)/(36A^2)\).
+Since \(0\le b_*-A\le\epsilon^3/2\), we have
+\(0\le\tau<\epsilon^3\), and
+\(9A/4\le D_0=9A/4+3(\epsilon-\zeta-\tau)\le3A\).
+
+Write \(T'\) for the rounded internal child before clamping.
+The two upward roundings cost at most \((\delta_u+D_0)h\) after
+clearing the denominator. Substitution gives
+\[
+ D_0(T'-A)
+ \le \frac{\delta_u}{2}(P-A)+6A\tau
+       -\frac94 A\epsilon+\frac{15}4 A\zeta+(\delta_u+D_0)h .
+\]
+Adding \(D_0\epsilon/2\) leaves a negative constant term, since
+\(6\epsilon^3-3\epsilon/4+15\epsilon^2/4+9\epsilon^5/2<0\).
+Consequently \(T'-A\le(P-A)/3-\epsilon/2\).
+
+The first child is below \(R\), as follows by direct substitution
+using the bounds on \(A,D_0\). While the excess is positive it
+contracts by a factor of at least three. At excess at most
+\(3\epsilon/2\) the next step clamps. The implementation allows
+\((k+1)^2-1\) internal rows, more than sufficient since
+\(3^{k+10}>2R/\epsilon\) for \(k\ge15\).
+
+The width exceeds the
+child by at least \(\epsilon/2\) at the clamp. Above the clamp
+the gap is at least \((P-A)/6+\epsilon\).
+
+\subsection{Search counters}
+The separate raw and algebraic limits follow the quota method of
+\cite[Lemma~E.10]{keybreak2}. Theorem~\ref{ar:caller} uses their
+reciprocal-probability factors. In a main field they are
+\(2^{\lceil a t\rceil}\) for the entries \(a\) below. In an
+auxiliary field both are \(U_u(c_u)\). Put
+\[
+ s_I=\frac{1+\alpha_{\rm box}u/(2\kappa)}{3\delta R},\qquad
+ s_T=\frac{1+(\alpha_{\rm box}-u)/(2\kappa)}{3\delta R}.
+\]
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Main level & Algebraic allowance & Raw allowance\\
+\midrule
+High & \(61/150+\zeta\) & \(61/150+2\zeta+\max(s_I,s_T)/\delta\)\\
+Low & \(69/60+\zeta\) & \(69/60+2\zeta+1/(3\delta^2 R)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+To pass from these factors to counters in either field,
+write \(b_a,b_r\) for the algebraic and raw factors respectively
+and put \(r=\ell(64\cdot 2^{n_b}(n_b+1))\). The three caps are
+\[
+ 4096(128r+r)b_r\quad\text{raw draws},\qquad
+ 4096r b_a\quad\text{algebraic tests},\qquad
+ 128r\quad\text{candidates}.
+\]
+The extra factors are polynomial in \(n_b\).
+The algebraic counter is charged only after the rational test.
+The candidate counter is charged when a candidate is passed to
+the recursive routine. Resetting these counters after a failed
+child would destroy the bound. They remain in the parent frame
+throughout its lifetime.

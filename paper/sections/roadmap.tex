@@ -1,0 +1,60 @@
+\section*{How the proof fits together}
+\phantomsection
+\addcontentsline{toc}{section}{How the proof fits together}
+Read downwards. Each arrow means that the next argument uses the
+conclusion above it. The two central paths answer different questions
+about the \emph{same} finite experiment.
+
+\begin{center}
+\begin{tikzpicture}[
+    every node/.style={font=\small,align=center},
+    part/.style={draw=rulecol,fill=teal!4,rounded corners=2pt,
+      text width=.397\linewidth,inner sep=6pt,minimum height=16mm},
+    across/.style={part,text width=.847\linewidth},
+    flow/.style={-{Stealth[length=2.1mm]},line width=.65pt,draw=teal}]
+\node[across] (start) at (0,0)
+  {\textbf{Fix a schedule for the analysis}\quad \S2, Appendix A\\
+   Choose \(k\ge15\). The machine receives no threshold for \(N\).};
+\node[part] (left) at (-3.65,-2.45)
+  {\textbf{Private samples}\quad \S3\\
+   Count usable norms. Keep a second root hidden from the public search.};
+\node[part] (right) at (3.65,-2.45)
+  {\textbf{Shared field}\quad \S4, B--D\\
+   Count clean candidates on one field, including its recursive calls.};
+\node[across] (matrix) at (0,-4.95)
+  {\textbf{From relations to a checked divisor}\quad \S\S3--5, Appendix E\\
+   Retain enough rows, cancel large primes and solve with a private mark.\\
+   The sign switch survives public selection of the rows.};
+\node[part] (prob) at (-3.65,-7.55)
+  {\textbf{Success}\quad \S5\\
+   A lower bound on the mass of winning finite words.};
+\node[part] (time) at (3.65,-7.55)
+  {\textbf{Cost}\quad \S6, Appendix F\\
+   On winning words the output is ready before the allotted cutoff.};
+\node[across] (stop) at (0,-10.05)
+  {\textbf{A stopped trial on a composite input}\quad \S7\\
+   Combine the two bounds. A preliminary branch handles the other
+   composites, and the cutoff limits the cost on every stream.};
+\node[across,fill=ink!6] (endp) at (0,-12.6)
+  {\textbf{One controller, all inputs}\quad \S7, Appendix G\\
+   Count admission, resets and recursion. Take \mbox{\(N\to\infty\)} first,
+   then \mbox{\(k\to\infty\)}, to obtain Theorem~\ref{thm:main}.};
+\draw[flow] (left.north |- start.south) -- (left.north);
+\draw[flow] (right.north |- start.south) -- (right.north);
+\draw[flow] (left.south) -- (left.south |- matrix.north);
+\draw[flow] (right.south) -- (right.south |- matrix.north);
+\draw[flow] (prob.north |- matrix.south) -- (prob.north);
+\draw[flow] (time.north |- matrix.south) -- (time.north);
+\draw[flow] (prob.south) -- (prob.south |- stop.north);
+\draw[flow] (time.south) -- (time.south |- stop.north);
+\draw[flow] (stop.south) -- (endp.north);
+\end{tikzpicture}
+\end{center}
+
+\reader{What remains random after a choice}
+The matrix can depend on the public history. The private switch must
+still work after that history is fixed. A child request can depend on
+earlier values of the same polynomial. Appendix~B therefore estimates
+the mass of parents that encounter exceptional children. Finally the
+machine chooses when to restart from what it has seen. Section~7
+justifies using fresh bits after that stopping time.
